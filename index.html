@@ -191,7 +191,7 @@ button,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipul
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search property or issue  ( / )" aria-label="Search"></label></div>
 <div class="row2"><button class="chip" data-pri="all" aria-pressed="true">All priorities</button><button class="chip urgent" data-pri="urgent" aria-pressed="false">Urgent</button><button class="chip high" data-pri="high" aria-pressed="false">High</button><button class="chip routine" data-pri="routine" aria-pressed="false">Routine</button>
 <button class="chip" id="f-old" aria-pressed="false">60+ days</button><span class="sp"></span>
-<select id="sort" aria-label="Sort"><option value="priority">Sort: Priority</option><option value="oldest">Sort: Oldest first</option><option value="property">Sort: Property</option><option value="recent">Sort: Recently resolved</option></select></div></div></div>
+<select id="sort" aria-label="Sort"></select></div></div></div>
 <main class="wrap">
 <section id="ov"><div class="cards">
 <button class="card" style="--n:0" data-card="open"><b id="n-open">0</b><span>open items</span></button>
@@ -273,7 +273,7 @@ function match(x){var s=S(x),a=s!=='resolved';
  if(pri!=='all'&&x.t!==pri)return false;if(fOld&&!(a&&x.d>=60))return false;if(fProg&&s!=='progress')return false;
  return !q||(x.p+' '+x.i+' '+x.s+' '+(x.n||'')).toLowerCase().indexOf(q)>=0}
 function cmp(a,b){var pa=a.p.toLowerCase(),pb=b.p.toLowerCase();
- if(sort==='recent')return RTS(b)-RTS(a)||b.d-a.d;if(sort==='oldest')return b.d-a.d;
+ if(sort==='recent')return RTS(b)-RTS(a)||b.d-a.d;if(sort==='oldest')return b.d-a.d;if(sort==='newest')return a.d-b.d;
  if(sort==='property')return pa<pb?-1:pa>pb?1:b.d-a.d;return RANK[a.t]-RANK[b.t]||b.d-a.d}
 function noteHtml(x){return x.n?'<span class="note" title="Tap to expand"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span>'+esc(x.n)+'</span></span>':''}
 function opt(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'}
@@ -330,7 +330,9 @@ function stats(bump){var n=counts();
  $('#lead').textContent=n.open+' open items across '+PROPS+' properties. '+n.res+' resolved so far.'}
 function ind(){var b=$('.tabs [aria-selected=true]'),i=$('.tabs .ind');i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)'}
 function toast(m,fn){$('#toast span').textContent=m;undo=fn;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(function(){$('#toast').classList.remove('on')},5000)}
-function reflect(){$$('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
+function sortOpts(){var res=tab==='resolved',o=res?[['recent','Recently resolved'],['oldest','Longest to resolve'],['property','Property']]:[['priority','Priority'],['oldest','Oldest first'],['newest','Newest first'],['property','Property']];
+ $('#sort').innerHTML=o.map(function(r){return '<option value="'+r[0]+'">Sort: '+r[1]+'</option>'}).join('')}
+function reflect(){sortOpts();$$('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
  $$('[data-pri]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pri===pri)});
  $('#f-old').setAttribute('aria-pressed',fOld);$('#sort').value=sort}
 function view(o){tab=o.tab;q=(o.q||'').toLowerCase();$('#q').value=o.q||'';if(tab==='overview'){shown={};$$('.card b').forEach(function(b){b._c=null});$$('.mix span').forEach(function(sp){sp.style.flex='0 0 0';sp.style.padding='0'});$('#pbar').style.width='0';void $('#pbar').offsetWidth}pri=o.pri||'all';fOld=!!o.old;fProg=!!o.prog;sort=tab==='resolved'?'recent':'priority';reflect();render(true)}
