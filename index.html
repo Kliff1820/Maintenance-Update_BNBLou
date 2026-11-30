@@ -182,6 +182,12 @@ button,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipul
  main{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
  .grp{padding:.6rem 1rem}
 }
+.loadbox{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:4.5rem 1rem;color:var(--mut);text-align:center}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--mut);animation:spin .9s linear infinite}
+.loadbox.err .spin{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.syncing #ov,body.syncing #lv{opacity:.55;pointer-events:none;transition:opacity .25s}
+body.syncing #hdate::after{content:" · Updating…"}
 </style></head><body>
 <header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · Nov 30, 2026</span><div class="btns"><button class="ghost" id="syncbtn" hidden>↻ Sync</button></div></div>
@@ -193,6 +199,7 @@ button,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipul
 <button class="chip" id="f-old" aria-pressed="false">60+ days</button><span class="sp"></span>
 <select id="sort" aria-label="Sort"></select></div></div></div>
 <main class="wrap">
+<div id="loading" class="loadbox" hidden><div class="spin"></div><p id="loadmsg" style="margin:0">Loading the latest maintenance from the Sheet…</p></div>
 <section id="ov"><div class="cards">
 <button class="card" style="--n:0" data-card="open"><b id="n-open">0</b><span>open items</span></button>
 <button class="card u" style="--n:1" data-card="urgent"><b id="n-urgent">0</b><span>urgent still open</span></button>
@@ -230,6 +237,16 @@ function push(){if(!SYNC_URL||!loaded)return;
    .then(function(j){if(j&&j.ok)synced[x.id]=cur})
    .catch(function(){})
    .then(function(){pending--})})}
+var liveReady=!SYNC_URL,LIVE_KEY='bnb-louisville-live-cache-v1';
+function initLive(){if(!SYNC_URL)return;
+ knownT={};D.forEach(function(x){knownT[skey(x)]=x.t});      /* remember priorities from the built-in list */
+ var c=null;try{c=JSON.parse(localStorage.getItem(LIVE_KEY)||'null')}catch(e){}
+ if(c&&c.list&&c.list.length){adoptList(c.list,c.props);liveReady=true}   /* last live data, shown instantly */
+ else{D=[];var l=document.getElementById('lead');if(l)l.textContent='Loading the latest data from the Sheet…'}
+ document.body.classList.add('syncing')}
+function loadFail(){document.body.classList.remove('syncing');
+ if(!liveReady){var b=document.getElementById('loading'),m=document.getElementById('loadmsg');
+  if(b)b.classList.add('err');if(m)m.textContent='Could not load the latest maintenance. Check your connection, then tap ↻ Sync.'}}
 function adoptList(list,props){
  /* The Sheet is the source of truth: the page's ticket list is rebuilt from the Active and Resolved tabs. */
  if(!knownT){knownT={};D.forEach(function(x){knownT[skey(x)]=x.t})}   /* keep priorities you have already seen */
@@ -244,7 +261,7 @@ function pull(force){if(!SYNC_URL||(document.hidden&&!force))return Promise.reso
  return fetch(SYNC_URL).then(function(r){return r.json()}).then(function(remote){
   if(pending||dirty()||!remote)return false;
   var changed=false;
-  if(remote.list&&remote.list.length){changed=adoptList(remote.list,remote.props)}
+  if(remote.list&&remote.list.length){changed=adoptList(remote.list,remote.props);try{localStorage.setItem(LIVE_KEY,JSON.stringify({list:remote.list,props:remote.props}))}catch(e){}}
   else if(remote.items){
    D.forEach(function(x){var r=remote.items[skey(x)];if(!r)return;
     var v=r.s;synced[x.id]=v;
@@ -252,10 +269,11 @@ function pull(force){if(!SYNC_URL||(document.hidden&&!force))return Promise.reso
     changed=true;
     if(v===(x.init||'open'))delete st[x.id];
     else st[x.id]={s:v,t:v==='resolved'?(r.rd||''):'',ts:Date.now()}})}
-  else return false;
-  loaded=true;saveLocal();
-  if(changed)render(false);
-  return true}).catch(function(){return false})}
+  else{loadFail();return false}
+  loaded=true;liveReady=true;saveLocal();
+  var wasSyncing=document.body.classList.contains('syncing');document.body.classList.remove('syncing');
+  if(changed||wasSyncing)render(false);
+  return true}).catch(function(){loadFail();return false})}
 (function(){var b=document.getElementById('syncbtn');if(!SYNC_URL||!b)return;
  b.hidden=false;
  var h=document.getElementById('hdate');if(h)h.textContent='BNB Louisville · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -284,6 +302,8 @@ function row(x,i,anim){var s=S(x),done=s==='resolved';
  '<span class="stc"><select aria-label="Status">'+opt('open','Open',s)+opt('progress','In progress',s)+opt('resolved','Resolved',s)+'</select>'+
  '<button class="chk" aria-label="'+(done?'Reopen':'Mark resolved')+'"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+(done?'<small>Resolved '+esc(RD(x))+'</small>':'')+'</span></div>'}
 function render(anim){
+ if(!liveReady&&!D.length){$('#ov').hidden=true;$('#lv').hidden=true;$('#loading').hidden=false;return}
+ $('#loading').hidden=true;
  var ov=tab==='overview';$('#ov').hidden=!ov;$('#lv').hidden=ov;$('.bar-tools').classList.toggle('ovm',ov);
  if(ov){stats(false);overview();ind();return}
  var L=D.filter(match).sort(cmp);
@@ -326,7 +346,7 @@ function setNum(id,v,bump){var el=document.getElementById(id);if(shown[id]===v)r
 function stats(bump){var n=counts();
  setNum('n-open',n.open,bump);setNum('n-urgent',n.urgent,bump);setNum('n-old',n.old,bump);setNum('n-prog',n.prog,bump);setNum('n-res',n.res,bump);
  $('#t-open').textContent=n.open;$('#t-prog').textContent=n.prog;$('#t-res').textContent=n.res;
- var pct=Math.round(n.res/D.length*100);$('#pbar').style.width=pct+'%';$('#plbl').textContent=n.res+' of '+D.length+' resolved ('+pct+'%)';
+ var pct=D.length?Math.round(n.res/D.length*100):0;$('#pbar').style.width=pct+'%';$('#plbl').textContent=n.res+' of '+D.length+' resolved ('+pct+'%)';
  $('#lead').textContent=n.open+' open items across '+PROPS+' properties. '+n.res+' resolved so far.'}
 function ind(){var b=$('.tabs [aria-selected=true]'),i=$('.tabs .ind');i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)'}
 function toast(m,fn){$('#toast span').textContent=m;undo=fn;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(function(){$('#toast').classList.remove('on')},5000)}
@@ -364,7 +384,7 @@ $$('.card').forEach(function(c){c.addEventListener('pointermove',function(e){if(
  c.style.setProperty('--ry',(x-.5)*14+'deg');c.style.setProperty('--rx',(.5-y)*14+'deg');c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
  c.addEventListener('pointerleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
-reflect();render(true);first=false;addEventListener('load',ind);
+initLive();reflect();render(true);first=false;addEventListener('load',ind);
 pull();setInterval(function(){pull()},30000);document.addEventListener('visibilitychange',function(){pull()});
 })();
 </script></body></html>
