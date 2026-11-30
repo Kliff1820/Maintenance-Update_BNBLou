@@ -160,7 +160,36 @@ h1 .w>span{display:inline-block;transform:translateY(115%);filter:blur(8px);anim
 (function(){
 var D=DATA,KEY='bnb-louisville-maintenance-v3',st={},tab='overview',pri='all',fOld=false,fProg=false,q='',sort='priority',undo=null,tt,first=true;
 try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+/* ===== LIVE SYNC WITH YOUR GOOGLE SHEET (Maintenance_Checklist) =====
+   Paste your Apps Script Web App URL between the quotes below.
+   Leave it empty and the page works like before (saves only in this browser). */
+var SYNC_URL='https://script.google.com/macros/s/AKfycbwGxwNlo8EAo_aoHDiDQt2Ze9vbl-ewfCCR3abHU2ghWqVPSsqivqBDCq-eX55lpgmD/exec';
+var synced={},pending=0,loaded=false;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){saveLocal();push()}
+function skey(x){return String(x.i).trim().toLowerCase()+'|'+x.r}
+function dirty(){return D.some(function(x){return synced[x.id]!==undefined&&synced[x.id]!==S(x)})}
+function push(){if(!SYNC_URL||!loaded)return;
+ D.forEach(function(x){var cur=S(x);if(synced[x.id]===undefined||synced[x.id]===cur)return;
+  pending++;
+  fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:skey(x),status:cur})})
+   .then(function(r){return r.json()})
+   .then(function(j){if(j&&j.ok)synced[x.id]=cur})
+   .catch(function(){})
+   .then(function(){pending--})})}
+function pull(){if(!SYNC_URL||document.hidden)return;
+ if(pending||dirty()){push();return}
+ fetch(SYNC_URL).then(function(r){return r.json()}).then(function(remote){
+  if(pending||dirty()||!remote||!remote.items)return;
+  var changed=false;
+  D.forEach(function(x){var r=remote.items[skey(x)];if(!r)return;
+   var v=r.s;synced[x.id]=v;
+   if(v===S(x))return;
+   changed=true;
+   if(v===(x.init||'open'))delete st[x.id];
+   else st[x.id]={s:v,t:v==='resolved'?(r.rd||''):'',ts:Date.now()}});
+  loaded=true;saveLocal();
+  if(changed)render(false)}).catch(function(){})}
 function $(s){return document.querySelector(s)}function $$(s){return [].slice.call(document.querySelectorAll(s))}
 var RANK={urgent:0,high:1,routine:2},LABEL={urgent:'Urgent',high:'High',routine:'Routine'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function S(x){var r=st[x.id];return r?r.s:(x.init||'open')}
@@ -247,5 +276,6 @@ $$('.card').forEach(function(c){c.addEventListener('pointermove',function(e){if(
  c.addEventListener('pointerleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
 reflect();render(true);first=false;addEventListener('load',ind);
+pull();setInterval(pull,20000);document.addEventListener('visibilitychange',pull);
 })();
 </script></body></html>
