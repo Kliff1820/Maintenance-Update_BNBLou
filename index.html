@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Outstanding Maintenance Review</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1b2c"><title>Outstanding Maintenance Review</title><style>
 :root{--ink:#0e1b2c;--ink2:#1b2d45;--bg:#f4f6f9;--card:#fff;--fg:#17212e;--mut:#5f6c7b;--line:#e3e8ef;--urgent:#c93a2e;--high:#d78a12;--routine:#2f7d6d;--ok:#2f7d6d;--shadow:0 1px 2px rgba(14,27,44,.05),0 10px 28px rgba(14,27,44,.07)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b121b;--card:#121c28;--fg:#e8edf3;--mut:#93a1b2;--line:#233245;--urgent:#ef6b5f;--high:#efab3f;--routine:#52b9a3;--ok:#52b9a3;--shadow:none}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -121,23 +121,76 @@ h1 .w>span{display:inline-block;transform:translateY(115%);filter:blur(8px);anim
 @keyframes fl{to{transform:translateX(100%)}}
 .cf{position:fixed;z-index:30;border-radius:2px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){h1 .w>span{transform:none;filter:none}.orbs i{animation:none}}
-@media (max-width:900px){
- .head{display:none}.bar-tools{position:static}
- .row{grid-template-columns:auto 1fr auto;grid-template-areas:"pri prop stc" "iss iss iss" "rep days src";row-gap:.45rem}
- .pri{grid-area:pri}.prop{grid-area:prop}.stc{grid-area:stc;width:170px}.iss{grid-area:iss}.rep{grid-area:rep}.days{grid-area:days}.src{grid-area:src;justify-self:end}}
-@media (max-width:560px){.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:1/-1}.top{flex-wrap:wrap}}
 #toast{white-space:nowrap}
 @media print{header{background:#fff;color:#000}.bar-tools,.btns,.chk,.stc select,#toast{display:none}.row{max-height:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.row.in{opacity:1;transform:none}}
+
+/* ===== in progress, notes, phones and tablets ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wrap{padding-left:max(1.5rem,env(safe-area-inset-left));padding-right:max(1.5rem,env(safe-area-inset-right))}
+.row{max-height:480px}
+.iss{min-width:0;overflow-wrap:anywhere}
+.note{display:flex;gap:.45rem;align-items:flex-start;margin-top:.35rem;color:var(--mut);font-size:.84rem;line-height:1.4;cursor:pointer}
+.note svg{flex:none;width:14px;height:14px;margin-top:.17rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note.open>span{display:block;-webkit-line-clamp:unset}
+.grp{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:color-mix(in srgb,var(--fg) 4%,transparent);border-bottom:1px solid var(--line)}
+.grp em{font-style:normal;font-weight:700;padding:.05rem .55rem;border-radius:99px;background:var(--line);color:var(--fg)}
+.grp.ip{color:var(--high)}.grp.ip em{background:color-mix(in srgb,var(--high) 18%,transparent);color:inherit}
+.row[data-status=progress]{background:color-mix(in srgb,var(--high) 6%,transparent)}
+.sec em{font-style:normal;margin-left:.5rem;font-weight:700;color:var(--high)}
+.ipl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.7rem}
+.ip-card{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--high);border-radius:12px;padding:.85rem 1rem;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.ip-card:hover{transform:translateY(-2px)}.ip-card:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
+.ip-card b{display:block;font-weight:600}
+.ip-card span{display:block;margin-top:.15rem;font-size:.92rem;overflow-wrap:anywhere}
+.ip-card small{display:block;margin-top:.4rem;color:var(--mut);font-size:.82rem;overflow-wrap:anywhere}
+.ip-empty{margin:0;color:var(--mut);font-size:.92rem}
+.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{white-space:nowrap}
+.tp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{flex-wrap:wrap}
+#toast{white-space:normal;max-width:calc(100vw - 2rem)}
+@media (hover:none){.card:hover{--ty:0;box-shadow:var(--shadow)}.tp:hover,.ip-card:hover{transform:none}}
+
+/* tablets and anything narrower than a laptop: each ticket becomes a card */
+@media (max-width:1040px){
+ .head{display:none}.bar-tools{position:static}
+ .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pri prop days" "iss iss iss" "rep rep src" "stc stc stc";gap:.55rem .75rem;padding:1rem 1.1rem 1rem 1.3rem}
+ .pri{grid-area:pri}.prop{grid-area:prop}.days{grid-area:days}.iss{grid-area:iss}.rep{grid-area:rep}.src{grid-area:src;justify-self:end}.stc{grid-area:stc;width:auto;grid-template-columns:1fr 44px}
+ .days .bar{display:none}.days b{min-width:0}.days b::after{content:" days";font-weight:400;font-size:.82rem;color:var(--mut)}
+ .days.old b::after{color:var(--urgent)}
+ .rep::before{content:"Reported "}
+ .stc select{min-height:44px;font-size:16px}
+ .chk{width:44px;height:44px}.chk svg{width:20px;height:20px}
+ .row::before{top:.8rem;bottom:.8rem}
+}
+/* phones */
+@media (max-width:640px){
+ .wrap{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+ header{padding:1.4rem 0 1.8rem}
+ .row1{flex-direction:column;align-items:stretch}
+ .tabs{width:100%}.tabs button{flex:1;padding:.62rem .45rem;font-size:.84rem}.tabs em{margin-left:.25rem}
+ .search{max-width:none;min-width:0;width:100%}.search input{font-size:16px;min-height:44px}
+ .row2{flex-wrap:nowrap;overflow-x:auto;margin:.6rem -1rem 0;padding:0 1rem .3rem;scrollbar-width:none}.row2::-webkit-scrollbar{display:none}
+ .row2>*{flex:none}.sp{display:none}
+ .chip{min-height:38px;padding:.4rem .95rem}select{min-height:38px;font-size:16px}
+ .cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:1/-1}.card b{font-size:2rem}
+ .tp{grid-template-columns:minmax(0,1fr) 64px 30px;padding:.8rem .9rem}
+ .ipl{grid-template-columns:1fr}
+ #toast{bottom:calc(1rem + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
+ .grp{padding:.6rem 1rem}
+}
 </style></head><body>
 <header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · Nov 30, 2026</span><div class="btns"><button class="ghost" id="syncbtn" hidden>↻ Sync</button></div></div>
 <h1 aria-label="Outstanding Maintenance Review"><span class="w"><span style="--k:0">Outstanding</span></span> <span class="w"><span style="--k:1">Maintenance</span></span> <span class="w"><span style="--k:2">Review</span></span></h1><p class="lead fx" style="--n:3" id="lead"></p></div></header>
 <div class="bar-tools"><div class="wrap"><div class="row1">
-<div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="open" aria-selected="false">Open<em id="t-open"></em></button><button role="tab" data-tab="resolved" aria-selected="false">Resolved<em id="t-res"></em></button></div>
+<div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="prog" aria-selected="false">In progress<em id="t-prog"></em></button><button role="tab" data-tab="open" aria-selected="false">Open<em id="t-open"></em></button><button role="tab" data-tab="resolved" aria-selected="false">Resolved<em id="t-res"></em></button></div>
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search property or issue  ( / )" aria-label="Search"></label></div>
 <div class="row2"><button class="chip" data-pri="all" aria-pressed="true">All priorities</button><button class="chip urgent" data-pri="urgent" aria-pressed="false">Urgent</button><button class="chip high" data-pri="high" aria-pressed="false">High</button><button class="chip routine" data-pri="routine" aria-pressed="false">Routine</button>
-<button class="chip" id="f-old" aria-pressed="false">60+ days</button><button class="chip" id="f-prog" aria-pressed="false">In progress</button><span class="sp"></span>
+<button class="chip" id="f-old" aria-pressed="false">60+ days</button><span class="sp"></span>
 <select id="sort" aria-label="Sort"><option value="priority">Sort: Priority</option><option value="oldest">Sort: Oldest first</option><option value="property">Sort: Property</option><option value="recent">Sort: Recently resolved</option></select></div></div></div>
 <main class="wrap">
 <section id="ov"><div class="cards">
@@ -147,7 +200,7 @@ h1 .w>span{display:inline-block;transform:translateY(115%);filter:blur(8px);anim
 <button class="card" style="--n:3" data-card="prog"><b id="n-prog">0</b><span>in progress</span></button>
 <button class="card r" style="--n:4" data-card="res"><b id="n-res">0</b><span>resolved</span></button></div>
 <div class="prog fx" style="--n:4" aria-hidden="true"><i id="pbar"></i></div><p class="progl fx" style="--n:4" id="plbl"></p>
-<h3 class="sec fx" style="--n:5">Open items by priority</h3><div class="mix fx" style="--n:5"><span class="urgent" data-k="urgent" style="flex:0 0 0;padding:0"></span><span class="high" data-k="high" style="flex:0 0 0;padding:0"></span><span class="routine" data-k="routine" style="flex:0 0 0;padding:0"></span></div><h3 class="sec fx" style="--n:6">Properties with the most open items</h3><div id="topp" class="topp fx" style="--n:6"></div><details><summary>Merged duplicates (8)</summary><table><thead><tr><th>Property</th><th>Removed</th><th>Kept</th></tr></thead><tbody><tr><td>Shipping 6</td><td>Water pooling inside dishwasher (Oct 17)</td><td>Leaking soap and water (Sep 22) and inspect/fix leak (Oct 21), still two entries</td></tr><tr><td>1369 Bardstown</td><td>Ice maker not functioning (Nov 20, guest)</td><td>Ice maker not working (Nov 18, Eric)</td></tr><tr><td>1331 Bardstown</td><td>Pool table damage, detached side piece (Nov 29)</td><td>Outer panel of pool table fell off (Nov 25)</td></tr><tr><td>437 Baxter</td><td>Bathroom door, screws only tightened (Oct 18)</td><td>Bathroom door wonky and chipped (Oct 16)</td></tr><tr><td>437 Baxter</td><td>Fix broken lamp (Oct 13)</td><td>Karaoke room lamp with broken leg (Oct 19)</td></tr><tr><td>Top Hill</td><td>Water stains on ceiling (Nov 22)</td><td>Major leak in theatre room (Nov 22)</td></tr><tr><td>Wallace</td><td>Water leak under the sink (Oct 25)</td><td>Plumbing needs seals and compression fittings (Nov 1)</td></tr><tr><td>1361 Bardstown</td><td>Change light in 2nd floor bathroom (Sep 4)</td><td>Light out in 2nd floor spare bathroom (Oct 10)</td></tr></tbody></table></details></section>
+<h3 class="sec fx" style="--n:5">In progress<em id="ip-n"></em></h3><div id="ipl" class="ipl fx" style="--n:5"></div><h3 class="sec fx" style="--n:5">Open items by priority</h3><div class="mix fx" style="--n:5"><span class="urgent" data-k="urgent" style="flex:0 0 0;padding:0"></span><span class="high" data-k="high" style="flex:0 0 0;padding:0"></span><span class="routine" data-k="routine" style="flex:0 0 0;padding:0"></span></div><h3 class="sec fx" style="--n:6">Properties with the most open items</h3><div id="topp" class="topp fx" style="--n:6"></div></section>
 <div id="lv" hidden><p class="meta" id="meta"></p>
 <div class="list"><div class="head"><span>Priority</span><span>Property</span><span>Issue</span><span>Reported</span><span>Days open</span><span>Source</span><span>Status</span></div>
 <div id="rows"></div>
@@ -181,7 +234,7 @@ function adoptList(list,props){
  /* The Sheet is the source of truth: the page's ticket list is rebuilt from the Active and Resolved tabs. */
  if(!knownT){knownT={};D.forEach(function(x){knownT[skey(x)]=x.t})}   /* keep priorities you have already seen */
  var nd=list.map(function(x){var o={id:x.id,t:knownT[skey(x)]||x.t,p:x.p,i:x.i,r:x.r,d:x.d,s:x.s};
-  if(x.init&&x.init!=='open')o.init=x.init;if(x.rd){o.rd=x.rd;o.rts=x.rts}return o});
+  if(x.init&&x.init!=='open')o.init=x.init;if(x.n)o.n=x.n;if(x.rd){o.rd=x.rd;o.rts=x.rts}return o});
  var changed=JSON.stringify(nd)!==JSON.stringify(D);
  D=nd;st={};synced={};D.forEach(function(x){synced[x.id]=x.init||'open'});
  if(props)PROPS=props;
@@ -216,16 +269,17 @@ function RD(x){var r=st[x.id];return r&&r.t?r.t:(x.rd||'')}
 function RTS(x){var r=st[x.id];return r&&r.ts?r.ts:(x.rts||0)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function match(x){var s=S(x),a=s!=='resolved';
- if(tab==='open'&&!a)return false;if(tab==='resolved'&&a)return false;
+ if(tab==='open'&&!a)return false;if(tab==='prog'&&s!=='progress')return false;if(tab==='resolved'&&a)return false;
  if(pri!=='all'&&x.t!==pri)return false;if(fOld&&!(a&&x.d>=60))return false;if(fProg&&s!=='progress')return false;
- return !q||(x.p+' '+x.i+' '+x.s).toLowerCase().indexOf(q)>=0}
+ return !q||(x.p+' '+x.i+' '+x.s+' '+(x.n||'')).toLowerCase().indexOf(q)>=0}
 function cmp(a,b){var pa=a.p.toLowerCase(),pb=b.p.toLowerCase();
  if(sort==='recent')return RTS(b)-RTS(a)||b.d-a.d;if(sort==='oldest')return b.d-a.d;
  if(sort==='property')return pa<pb?-1:pa>pb?1:b.d-a.d;return RANK[a.t]-RANK[b.t]||b.d-a.d}
+function noteHtml(x){return x.n?'<span class="note" title="Tap to expand"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span>'+esc(x.n)+'</span></span>':''}
 function opt(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'}
 function row(x,i,anim){var s=S(x),done=s==='resolved';
  return '<div class="row'+(anim?' in':'')+'" data-k="'+D.indexOf(x)+'" data-status="'+s+'" style="--i:'+Math.min(i,14)+'">'+
- '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+'</span><span class="rep">'+esc(x.r)+'</span>'+
+ '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+noteHtml(x)+'</span><span class="rep">'+esc(x.r)+'</span>'+
  '<span class="days'+(!done&&x.d>=60?' old':'')+'"><span class="bar"><i style="width:'+Math.min(100,x.d/250*100)+'%"></i></span><b>'+x.d+'</b></span><span class="src">'+esc(x.s)+'</span>'+
  '<span class="stc"><select aria-label="Status">'+opt('open','Open',s)+opt('progress','In progress',s)+opt('resolved','Resolved',s)+'</select>'+
  '<button class="chk" aria-label="'+(done?'Reopen':'Mark resolved')+'"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+(done?'<small>Resolved '+esc(RD(x))+'</small>':'')+'</span></div>'}
@@ -233,14 +287,28 @@ function render(anim){
  var ov=tab==='overview';$('#ov').hidden=!ov;$('#lv').hidden=ov;$('.bar-tools').classList.toggle('ovm',ov);
  if(ov){stats(false);overview();ind();return}
  var L=D.filter(match).sort(cmp);
- $('#rows').innerHTML=L.map(function(x,i){return row(x,i,anim&&i<22)}).join('');
+ if(tab==='open'){L=L.filter(function(x){return S(x)==='progress'}).concat(L.filter(function(x){return S(x)!=='progress'}))}
+ var np=tab==='open'?L.filter(function(x){return S(x)==='progress'}).length:0,html='';
+ L.forEach(function(x,i){
+  if(np&&i===0)html+='<div class="grp ip">In progress<em>'+np+'</em></div>';
+  if(np&&i===np&&L.length>np)html+='<div class="grp">Not started<em>'+(L.length-np)+'</em></div>';
+  html+=row(x,i,anim&&i<22)});
+ $('#rows').innerHTML=html;
  $('.head').style.display=L.length?'':'none';
  var e=$('.empty');e.classList.toggle('on',!L.length);
- e.querySelector('b').textContent=tab==='resolved'?'Nothing resolved yet':'All clear';
- e.querySelector('span').textContent=tab==='resolved'?'Items you mark resolved will show up here.':'No items match these filters.';
- $('#meta').textContent='Showing '+L.length+' of '+D.length+' items';
+ e.querySelector('b').textContent=tab==='resolved'?'Nothing resolved yet':tab==='prog'?'Nothing in progress':'All clear';
+ e.querySelector('span').textContent=tab==='resolved'?'Items you mark resolved will show up here.':tab==='prog'?'Items marked In progress will show up here.':'No items match these filters.';
+ var base=D.filter(function(x){var s=S(x);return tab==='resolved'?s==='resolved':tab==='prog'?s==='progress':s!=='resolved'}).length;
+ $('#meta').textContent='Showing '+L.length+' of '+base+' items';
  stats(false);ind()}
-function overview(){var m={urgent:0,high:0,routine:0},p={};
+function ipList(){var ip=D.filter(function(x){return S(x)==='progress'}).sort(function(a,b){return RANK[a.t]-RANK[b.t]||b.d-a.d});
+ $('#ip-n').textContent=ip.length?ip.length:'';
+ if(!ip.length){$('#ipl').innerHTML='<p class="ip-empty">Nothing is marked in progress right now.</p>';return}
+ var h=ip.slice(0,6).map(function(x){return '<button class="ip-card"><b>'+esc(x.p)+'</b><span>'+esc(x.i)+'</span><small>'+(x.n?esc(x.n):LABEL[x.t]+' · open '+x.d+' day'+(x.d===1?'':'s'))+'</small></button>'}).join('');
+ if(ip.length>6)h+='<button class="ip-card"><b>View all '+ip.length+' in progress →</b></button>';
+ $('#ipl').innerHTML=h}
+$('#ipl').addEventListener('click',function(e){if(e.target.closest('.ip-card'))view({tab:'prog'})});
+function overview(){ipList();var m={urgent:0,high:0,routine:0},p={};
  D.forEach(function(x){if(S(x)!=='resolved'){m[x.t]++;p[x.p]=(p[x.p]||0)+1}});
  $$('.mix span').forEach(function(sp){var k=sp.dataset.k;sp.innerHTML='<b>'+LABEL[k]+'</b>'+m[k]});requestAnimationFrame(function(){requestAnimationFrame(function(){$$('.mix span').forEach(function(sp){var k=sp.dataset.k;sp.style.flex=m[k]||'0 0 0';sp.style.padding=m[k]?'':'0'})})});
  var top=Object.keys(p).sort(function(a,b){return p[b]-p[a]||(a<b?-1:1)}).slice(0,6),mx=top.length?p[top[0]]:1;
@@ -257,14 +325,14 @@ function odo(el,v){var s=String(v),fresh=!el._c||el._c.length!==s.length;
 function setNum(id,v,bump){var el=document.getElementById(id);if(shown[id]===v)return;shown[id]=v;odo(el,v);if(bump&&!RM){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
 function stats(bump){var n=counts();
  setNum('n-open',n.open,bump);setNum('n-urgent',n.urgent,bump);setNum('n-old',n.old,bump);setNum('n-prog',n.prog,bump);setNum('n-res',n.res,bump);
- $('#t-open').textContent=n.open;$('#t-res').textContent=n.res;
+ $('#t-open').textContent=n.open;$('#t-prog').textContent=n.prog;$('#t-res').textContent=n.res;
  var pct=Math.round(n.res/D.length*100);$('#pbar').style.width=pct+'%';$('#plbl').textContent=n.res+' of '+D.length+' resolved ('+pct+'%)';
  $('#lead').textContent=n.open+' open items across '+PROPS+' properties. '+n.res+' resolved so far.'}
 function ind(){var b=$('.tabs [aria-selected=true]'),i=$('.tabs .ind');i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)'}
 function toast(m,fn){$('#toast span').textContent=m;undo=fn;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(function(){$('#toast').classList.remove('on')},5000)}
 function reflect(){$$('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
  $$('[data-pri]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pri===pri)});
- $('#f-old').setAttribute('aria-pressed',fOld);$('#f-prog').setAttribute('aria-pressed',fProg);$('#sort').value=sort}
+ $('#f-old').setAttribute('aria-pressed',fOld);$('#sort').value=sort}
 function view(o){tab=o.tab;q=(o.q||'').toLowerCase();$('#q').value=o.q||'';if(tab==='overview'){shown={};$$('.card b').forEach(function(b){b._c=null});$$('.mix span').forEach(function(sp){sp.style.flex='0 0 0';sp.style.padding='0'});$('#pbar').style.width='0';void $('#pbar').offsetWidth}pri=o.pri||'all';fOld=!!o.old;fProg=!!o.prog;sort=tab==='resolved'?'recent':'priority';reflect();render(true)}
 function commit(x,v){var prev=st[x.id],el=$('.row[data-k="'+D.indexOf(x)+'"]');
  if(v===(x.init||'open'))delete st[x.id];else st[x.id]={s:v,t:v==='resolved'?new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}):'',ts:Date.now()};
@@ -274,15 +342,15 @@ function commit(x,v){var prev=st[x.id],el=$('.row[data-k="'+D.indexOf(x)+'"]');
  toast(v==='resolved'?'Marked resolved':v==='progress'?'Marked in progress':'Reopened',function(){if(prev)st[x.id]=prev;else delete st[x.id];save();render(false);stats(true)})}
 $('#rows').addEventListener('change',function(e){if(e.target.tagName==='SELECT'){var x=D[+e.target.closest('.row').dataset.k];commit(x,e.target.value)}});
 $('#rows').addEventListener('click',function(e){var b=e.target.closest('.chk');if(b){var x=D[+b.closest('.row').dataset.k];commit(x,S(x)==='resolved'?'open':'resolved')}});
+$('#rows').addEventListener('click',function(e){var n=e.target.closest('.note');if(n)n.classList.toggle('open')});
 $('#undo').addEventListener('click',function(){if(undo)undo();$('#toast').classList.remove('on')});
 $$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){view({tab:b.dataset.tab})})});
 $$('[data-pri]').forEach(function(b){b.addEventListener('click',function(){pri=b.dataset.pri;reflect();render(true)})});
 $('#f-old').addEventListener('click',function(){fOld=!fOld;reflect();render(true)});
-$('#f-prog').addEventListener('click',function(){fProg=!fProg;reflect();render(true)});
 $('#sort').addEventListener('change',function(){sort=this.value;render(true)});
 $('#q').addEventListener('input',function(){q=this.value.toLowerCase().trim();render(false)});
 $$('[data-card]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.card;
- view(k==='res'?{tab:'resolved'}:k==='urgent'?{tab:'open',pri:'urgent'}:k==='old'?{tab:'open',old:true}:k==='prog'?{tab:'open',prog:true}:{tab:'open'});window.scrollTo({top:0,behavior:RM?'auto':'smooth'})})});
+ view(k==='res'?{tab:'resolved'}:k==='urgent'?{tab:'open',pri:'urgent'}:k==='old'?{tab:'open',old:true}:k==='prog'?{tab:'prog'}:{tab:'open'});window.scrollTo({top:0,behavior:RM?'auto':'smooth'})})});
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
 addEventListener('resize',ind);
 
@@ -290,7 +358,7 @@ function burst(x,y){if(RM)return;var C=['#2f7d6d','#7fdcc3','#e9b44c','#4f8cff',
  for(var i=0;i<26;i++)(function(i){var p=document.createElement('i');p.className='cf';var z=5+Math.random()*6,a=Math.random()*Math.PI*2,v=70+Math.random()*140;
   p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+(z*(Math.random()<.5?1:.45))+'px;background:'+C[i%C.length];document.body.appendChild(p);
   p.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+Math.cos(a)*v+'px,'+(Math.sin(a)*v-50)+'px) rotate('+Math.random()*540+'deg)',opacity:1,offset:.5},{transform:'translate('+Math.cos(a)*v*1.2+'px,'+(Math.sin(a)*v+110)+'px) rotate('+Math.random()*900+'deg)',opacity:0}],{duration:1000+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=function(){p.remove()}})(i)}
-$$('.card').forEach(function(c){c.addEventListener('pointermove',function(e){if(RM)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+$$('.card').forEach(function(c){c.addEventListener('pointermove',function(e){if(RM||e.pointerType!=='mouse')return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  c.style.setProperty('--ry',(x-.5)*14+'deg');c.style.setProperty('--rx',(.5-y)*14+'deg');c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
  c.addEventListener('pointerleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
