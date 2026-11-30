@@ -131,7 +131,7 @@ h1 .w>span{display:inline-block;transform:translateY(115%);filter:blur(8px);anim
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.row.in{opacity:1;transform:none}}
 </style></head><body>
 <header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="wrap">
-<div class="top fx" style="--n:0"><span>BNB Louisville · Nov 30, 2026</span></div>
+<div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · Nov 30, 2026</span><div class="btns"><button class="ghost" id="syncbtn" hidden>↻ Sync</button></div></div>
 <h1 aria-label="Outstanding Maintenance Review"><span class="w"><span style="--k:0">Outstanding</span></span> <span class="w"><span style="--k:1">Maintenance</span></span> <span class="w"><span style="--k:2">Review</span></span></h1><p class="lead fx" style="--n:3" id="lead"></p></div></header>
 <div class="bar-tools"><div class="wrap"><div class="row1">
 <div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="open" aria-selected="false">Open<em id="t-open"></em></button><button role="tab" data-tab="resolved" aria-selected="false">Resolved<em id="t-res"></em></button></div>
@@ -164,7 +164,7 @@ try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
    Paste your Apps Script Web App URL between the quotes below.
    Leave it empty and the page works like before (saves only in this browser). */
 var SYNC_URL='https://script.google.com/macros/s/AKfycbwGxwNlo8EAo_aoHDiDQt2Ze9vbl-ewfCCR3abHU2ghWqVPSsqivqBDCq-eX55lpgmD/exec';
-var synced={},pending=0,loaded=false;
+var synced={},pending=0,loaded=false,knownT=null;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function save(){saveLocal();push()}
 function skey(x){return String(x.i).trim().toLowerCase()+'|'+x.r}
@@ -177,19 +177,38 @@ function push(){if(!SYNC_URL||!loaded)return;
    .then(function(j){if(j&&j.ok)synced[x.id]=cur})
    .catch(function(){})
    .then(function(){pending--})})}
-function pull(){if(!SYNC_URL||document.hidden)return;
- if(pending||dirty()){push();return}
- fetch(SYNC_URL).then(function(r){return r.json()}).then(function(remote){
-  if(pending||dirty()||!remote||!remote.items)return;
+function adoptList(list,props){
+ /* The Sheet is the source of truth: the page's ticket list is rebuilt from the Active and Resolved tabs. */
+ if(!knownT){knownT={};D.forEach(function(x){knownT[skey(x)]=x.t})}   /* keep priorities you have already seen */
+ var nd=list.map(function(x){var o={id:x.id,t:knownT[skey(x)]||x.t,p:x.p,i:x.i,r:x.r,d:x.d,s:x.s};
+  if(x.init&&x.init!=='open')o.init=x.init;if(x.rd){o.rd=x.rd;o.rts=x.rts}return o});
+ var changed=JSON.stringify(nd)!==JSON.stringify(D);
+ D=nd;st={};synced={};D.forEach(function(x){synced[x.id]=x.init||'open'});
+ if(props)PROPS=props;
+ return changed}
+function pull(force){if(!SYNC_URL||(document.hidden&&!force))return Promise.resolve(false);
+ if(pending||dirty()){push();return Promise.resolve(false)}
+ return fetch(SYNC_URL).then(function(r){return r.json()}).then(function(remote){
+  if(pending||dirty()||!remote)return false;
   var changed=false;
-  D.forEach(function(x){var r=remote.items[skey(x)];if(!r)return;
-   var v=r.s;synced[x.id]=v;
-   if(v===S(x))return;
-   changed=true;
-   if(v===(x.init||'open'))delete st[x.id];
-   else st[x.id]={s:v,t:v==='resolved'?(r.rd||''):'',ts:Date.now()}});
+  if(remote.list&&remote.list.length){changed=adoptList(remote.list,remote.props)}
+  else if(remote.items){
+   D.forEach(function(x){var r=remote.items[skey(x)];if(!r)return;
+    var v=r.s;synced[x.id]=v;
+    if(v===S(x))return;
+    changed=true;
+    if(v===(x.init||'open'))delete st[x.id];
+    else st[x.id]={s:v,t:v==='resolved'?(r.rd||''):'',ts:Date.now()}})}
+  else return false;
   loaded=true;saveLocal();
-  if(changed)render(false)}).catch(function(){})}
+  if(changed)render(false);
+  return true}).catch(function(){return false})}
+(function(){var b=document.getElementById('syncbtn');if(!SYNC_URL||!b)return;
+ b.hidden=false;
+ var h=document.getElementById('hdate');if(h)h.textContent='BNB Louisville · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ b.addEventListener('click',function(){b.textContent='Syncing…';b.disabled=true;
+  pull(true).then(function(ok){b.textContent=ok?'Synced ✓':'Try again';
+   setTimeout(function(){b.textContent='↻ Sync';b.disabled=false},2200)})})})();
 function $(s){return document.querySelector(s)}function $$(s){return [].slice.call(document.querySelectorAll(s))}
 var RANK={urgent:0,high:1,routine:2},LABEL={urgent:'Urgent',high:'High',routine:'Routine'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function S(x){var r=st[x.id];return r?r.s:(x.init||'open')}
@@ -276,6 +295,6 @@ $$('.card').forEach(function(c){c.addEventListener('pointermove',function(e){if(
  c.addEventListener('pointerleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
 reflect();render(true);first=false;addEventListener('load',ind);
-pull();setInterval(pull,20000);document.addEventListener('visibilitychange',pull);
+pull();setInterval(function(){pull()},30000);document.addEventListener('visibilitychange',function(){pull()});
 })();
 </script></body></html>
