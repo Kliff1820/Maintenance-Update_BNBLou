@@ -398,6 +398,18 @@ header .wrap{transform:translate3d(0,calc(var(--hs,0)*34px),0);opacity:calc(1 - 
  .bar-tools{animation:barin2 .7s var(--ease) .2s backwards}
 }
 @keyframes barin2{from{opacity:0;transform:translateY(18px)}}
+/* ===== v7: Sort sits beside Search on phones and tablets ===== */
+#sort{appearance:none;-webkit-appearance:none;min-width:8.4rem;max-width:min(54vw,15rem);padding:.5rem 2.1rem .5rem 2.4rem;border-radius:99px;font-weight:600;font-size:.88rem;text-overflow:ellipsis;white-space:nowrap;background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:left .85rem center,right .8rem center;background-size:16px 16px,12px 12px}
+@media (max-width:1040px){
+ .filters .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"s o" "c c";gap:.6rem;align-items:center;padding-top:.9rem}
+ .filters .search{grid-area:s;width:100%;max-width:none;min-width:0}
+ .filters #sort{grid-area:o}
+ .filters .row2{grid-area:c;min-width:0}
+}
+@media (max-width:640px){
+ #sort{min-height:44px;font-size:16px;min-width:6.6rem;padding:.5rem 1.9rem .5rem 2.3rem}
+ main.wrap{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom))}   /* room for the bottom tab bar */
+}
 </style></head><body>
 <header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · <span id="dt">Dec 3, 2026</span><span id="upd"></span></span><div class="btns"><button class="ghost" id="syncbtn" hidden><svg class="rf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg><span id="synclbl">Sync</span></button></div></div>
@@ -405,8 +417,8 @@ header .wrap{transform:translate3d(0,calc(var(--hs,0)*34px),0);opacity:calc(1 - 
 <div class="bar-tools"><div class="wrap"><div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tl">Overview</span></button><button role="tab" data-tab="new" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="tl">New</span><em id="t-new"></em></button><button role="tab" data-tab="all" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="tl">Outstanding</span><em id="t-all"></em></button><button role="tab" data-tab="prog" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tl">In progress</span><em id="t-prog"></em></button><button role="tab" data-tab="resolved" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="tl">Resolved</span><em id="t-res"></em></button></div></div></div>
 <div class="filters" id="filters" hidden><div class="wrap"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search property or issue  ( / )" aria-label="Search"></label>
 <div class="row2"><button class="chip" data-pri="all" aria-pressed="true">All priorities</button><button class="chip urgent" data-pri="urgent" aria-pressed="false">Urgent</button><button class="chip high" data-pri="high" aria-pressed="false">High</button><button class="chip routine" data-pri="routine" aria-pressed="false">Routine</button>
-<button class="chip" id="f-old" aria-pressed="false">60+ days</button><span class="sp"></span>
-<select id="sort" aria-label="Sort"></select></div></div></div>
+<button class="chip" id="f-old" aria-pressed="false">60+ days</button></div>
+<select id="sort" aria-label="Sort"></select></div></div>
 <main class="wrap">
 <div id="loading" class="loadbox" hidden><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="loadmsg" style="margin:0">Loading the latest maintenance from the Sheet…</p></div>
 <section id="ov"><div class="cards">
@@ -552,7 +564,7 @@ function render(anim){
  $('#clr').hidden=!(filtered&&!L.length);
  e.querySelector('span').textContent=filtered?'Nothing matches these filters.':tab==='resolved'?'Items you mark resolved will show up here.':tab==='prog'?'Items marked In progress will show up here.':tab==='new'?'No tickets were reported in the last 7 days.':'No items match these filters.';
  var base=D.filter(function(x){var s=S(x);return tab==='resolved'?s==='resolved':tab==='prog'?s==='progress':tab==='new'?(s!=='resolved'&&x.d<NEW_DAYS):s!=='resolved'}).length;
- $('#meta').textContent='Showing '+L.length+' of '+base+' items'+(tab==='new'?' · reported in the last '+NEW_DAYS+' days':tab==='resolved'?'':sort==='newest'?' · newest first':sort==='priority'?' · by priority':sort==='oldest'?' · oldest first':' · by property');
+ $('#meta').textContent='Showing '+L.length+' of '+base+' items'+(tab==='new'?' · reported in the last '+NEW_DAYS+' days':tab==='resolved'?(sort==='recent'?' · latest resolved first':sort==='oldest'?' · longest to resolve first':' · by property'):sort==='newest'?' · newest first':sort==='priority'?' · by priority':sort==='oldest'?' · oldest first':' · by property');
  stats(false);ind()}
 function observeRows(){if(!IO)return;
  if(!rvIO)rvIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');rvIO.unobserve(e.target)}})},{rootMargin:'0px 0px -4% 0px'});
@@ -599,8 +611,8 @@ function toast(m,fn,label){$('#toast span').textContent=m;undo=fn;var u=$('#undo
  var t=$('#toast');t.classList.add('on');var bar=t.querySelector('.tbar');if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}
  clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},7000)}
 function defSort(t){return t==='resolved'?'recent':t==='new'?'newest':'priority'}
-function sortOpts(){var res=tab==='resolved',o=res?[['recent','Recently resolved'],['oldest','Longest to resolve'],['property','Property']]:tab==='new'?[['newest','Newest first'],['priority','Priority'],['property','Property']]:[['priority','Priority'],['newest','Newest first'],['oldest','Oldest first'],['property','Property']];
- $('#sort').innerHTML=o.map(function(r){return '<option value="'+r[0]+'">Sort: '+r[1]+'</option>'}).join('')}
+function sortOpts(){var res=tab==='resolved',o=res?[['recent','Latest'],['oldest','Longest'],['property','Property']]:tab==='new'?[['newest','Newest'],['priority','Priority'],['property','Property']]:[['priority','Priority'],['newest','Newest'],['oldest','Oldest'],['property','Property']];
+ $('#sort').innerHTML=o.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>'}).join('')}
 function reflect(){sortOpts();$('#f-old').hidden=tab!=='all';$$('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
  $$('[data-pri]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pri===pri)});
  $('#f-old').setAttribute('aria-pressed',fOld);$('#sort').value=sort}
@@ -659,6 +671,7 @@ function burst(x,y){if(RM)return;var C=['#2f7d6d','#7fdcc3','#e9b44c','#4f8cff',
   p.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+Math.cos(a)*v+'px,'+(Math.sin(a)*v-50)+'px) rotate('+Math.random()*540+'deg)',opacity:1,offset:.5},{transform:'translate('+Math.cos(a)*v*1.2+'px,'+(Math.sin(a)*v+110)+'px) rotate('+Math.random()*900+'deg)',opacity:0}],{duration:1000+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=function(){p.remove()}})(i)}
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
 if(window.CSS&&typeof CSS.registerProperty==='function')document.documentElement.classList.add('ap');
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('#q').placeholder='Search tickets';
 initLive();pull();reflect();render(true);first=false;setTimeout(function(){noTween=false},60);addEventListener('load',ind);
 setInterval(function(){pull()},30000);document.addEventListener('visibilitychange',function(){pull()});
 })();
