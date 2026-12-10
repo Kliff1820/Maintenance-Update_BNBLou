@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1b2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maintenance"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1b2c'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%237fdcc3' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><title>Outstanding Maintenance Review</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1b2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maintenance"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1b2c'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%237fdcc3' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><title>Outstanding Maintenance Review</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'"><style>
 :root{--ink:#0e1b2c;--ink2:#1b2d45;--bg:#f4f6f9;--card:#fff;--fg:#17212e;--mut:#5f6c7b;--line:#e3e8ef;--urgent:#c93a2e;--high:#d78a12;--routine:#2f7d6d;--ok:#2f7d6d;--shadow:0 1px 2px rgba(14,27,44,.05),0 10px 28px rgba(14,27,44,.07)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b121b;--card:#121c28;--fg:#e8edf3;--mut:#93a1b2;--line:#233245;--urgent:#ef6b5f;--high:#efab3f;--routine:#52b9a3;--ok:#52b9a3;--shadow:none}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -427,6 +427,13 @@ header .wrap{transform:translate3d(0,calc(var(--hs,0)*34px),0);opacity:calc(1 - 
 @keyframes okpop{from{opacity:0;transform:perspective(420px) rotateY(-180deg) scale(.4)}}
 .cfm{transform-origin:50% 0}
 @keyframes cfin{from{opacity:0;transform:perspective(520px) rotateX(-75deg)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .list{perspective:1600px;perspective-origin:50% 0}
+ .row{transition:background .15s ease,opacity .25s ease,transform .25s var(--ease),max-height .3s .05s var(--ease),padding .3s .05s var(--ease),translate .3s var(--ease),box-shadow .3s var(--ease)}
+ .row.rv{transition:opacity .55s var(--ease),transform .55s var(--ease),background .15s ease,max-height .3s .05s var(--ease),padding .3s .05s var(--ease),translate .3s var(--ease),box-shadow .3s var(--ease)}
+ .row:hover{translate:0 0 14px;z-index:2;box-shadow:0 14px 34px rgba(14,27,44,.16)}
+ .row:hover::before{width:6px}
+}
 </style></head><body>
 <header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><canvas id="hero3d" aria-hidden="true"></canvas><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · <span id="dt">Dec 3, 2026</span><span id="upd"></span></span><div class="btns"><button class="ghost" id="syncbtn" hidden><svg class="rf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg><span id="synclbl">Sync</span></button></div></div>
@@ -502,8 +509,13 @@ function adoptList(list,props,quiet){
  if(!knownT){knownT={};D.forEach(function(x){knownT[lkey(x)]=x.t})}   /* keep priorities you have already seen */
  var old={},hadOld=!quiet&&D.length>0;
  if(hadOld)D.forEach(function(x){old[x.id]=S(x)});
- var nd=list.map(function(x){var o={id:x.id,t:knownT[lkey(x)]||x.t,p:x.p,i:x.i,r:x.r,d:x.d,s:x.s};
-  if(x.init&&x.init!=='open')o.init=x.init;if(x.n)o.n=x.n;if(x.rd){o.rd=x.rd;o.rts=x.rts}return o});
+ var nd=list.filter(function(x){return x&&typeof x.id==='string'&&typeof x.p==='string'&&typeof x.i==='string'}).map(function(x){
+  var t0=knownT[lkey(x)]||x.t;
+  var o={id:x.id,t:RANK[t0]!==undefined?t0:'routine',p:x.p,i:x.i,r:String(x.r||''),d:Math.max(0,+x.d||0),s:String(x.s||'')};
+  if(x.init==='resolved'||x.init==='progress')o.init=x.init;
+  if(x.n)o.n=String(x.n);
+  if(x.rd){o.rd=String(x.rd);o.rts=+x.rts||0}
+  return o});
  var changed=JSON.stringify(nd)!==JSON.stringify(D);
  if(hadOld){var now=Date.now();nd.forEach(function(x){var was=old[x.id],cur=x.init||'open';
    if(mine[x.id]&&now-mine[x.id]<20000)return;                       /* the person's own change is not news */
@@ -542,10 +554,10 @@ function pull(force){if(!SYNC_URL||(document.hidden&&!force))return Promise.reso
 function $(s){return document.querySelector(s)}function $$(s){return [].slice.call(document.querySelectorAll(s))}
 var RANK={urgent:0,high:1,routine:2},LABEL={urgent:'Urgent',high:'High',routine:'Routine'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var IO=('IntersectionObserver' in window)&&!RM,rvIO=null,TABS=['overview','new','all','prog','resolved'];
-function S(x){var r=st[x.id];return r?r.s:(x.init||'open')}
+function S(x){var r=st[x.id],v=r&&r.s;return v==='open'||v==='progress'||v==='resolved'?v:(x.init||'open')}
 function RD(x){var r=st[x.id];return r&&r.t?r.t:(x.rd||'')}
 function RTS(x){var r=st[x.id];return r&&r.ts?r.ts:(x.rts||0)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var NEW_DAYS=7;   /* the New tab = outstanding tickets reported in the last 7 days */
 function match(x){var s=S(x),a=s!=='resolved';
  if(tab==='all'&&!a)return false;if(tab==='new'&&!(a&&x.d<NEW_DAYS))return false;if(tab==='open'&&s!=='open')return false;if(tab==='prog'&&s!=='progress')return false;if(tab==='resolved'&&a)return false;
@@ -641,6 +653,7 @@ function setStatus(x,v){mine[x.id]=Date.now();
  save()}
 function commit(x,v){var id=x.id,prevV=S(x),el=$('.row[data-k="'+D.indexOf(x)+'"]');
  setStatus(x,v);stats(true);
+ if(v==='resolved'&&el){var br=el.getBoundingClientRect();burst(br.right-60,br.top+br.height/2)}
  if(v==='resolved'&&navigator.vibrate){try{navigator.vibrate(14)}catch(e){}}
  if(!match(x)&&el&&!RM){var res=v==='resolved';
   if(res){el.classList.add('flash');el.insertAdjacentHTML('beforeend','<span class="okmark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></span>')}
@@ -691,7 +704,7 @@ function burst(x,y){if(RM)return;var C=['#2f7d6d','#7fdcc3','#e9b44c','#4f8cff',
 var hd=$('header');hd.addEventListener('pointermove',function(e){var r=hd.getBoundingClientRect();hd.style.setProperty('--mx',e.clientX-r.left+'px');hd.style.setProperty('--my',e.clientY-r.top+'px')});
 if(window.CSS&&typeof CSS.registerProperty==='function')document.documentElement.classList.add('ap');
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('#q').placeholder='Search tickets';
-initLive();pull();reflect();render(true);first=false;setTimeout(function(){noTween=false},60);addEventListener('load',ind);
+initLive();pull();reflect();render(true);first=false;addEventListener('load',ind);
 setInterval(function(){pull()},30000);document.addEventListener('visibilitychange',function(){pull()});
 })();
 </script>
