@@ -918,4 +918,120 @@ h1{transition:transform .5s var(--smooth)}
 .row[data-status=resolved] .gr{opacity:.8}
 @media print{.gr span{display:block;-webkit-line-clamp:unset}}
 </style>
+<style id="polish">
+/* ===== Polish: refined type, accents, quiet details. Same layout, same behavior. ===== */
+::selection{background:color-mix(in srgb,var(--acc2,#6ea0ff) 35%,transparent)}
+body{letter-spacing:.005em;background:radial-gradient(900px 420px at 50% -120px,color-mix(in srgb,var(--ink2) 7%,transparent),transparent 70%) no-repeat,var(--bg)}
+
+/* header */
+#hdate{font-size:.78rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.9}
+#hdate #upd{text-transform:none;letter-spacing:.01em;font-weight:500;font-size:.84rem}
+h1{letter-spacing:-.025em;text-wrap:balance}
+.lead{font-size:1.06rem;max-width:46rem;opacity:.82}
+header{box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+.ghost{backdrop-filter:blur(8px);letter-spacing:.01em}
+
+/* tab bar: calmer glow */
+.tabs .ind::after{height:16px;opacity:.55}
+.tabs{border-radius:99px}
+.tabs button{letter-spacing:.005em}
+.tabs em{font-variant-numeric:tabular-nums}
+
+/* stat cards: accent line, small caps labels, no glitchy rotating border */
+.card{padding:1.15rem 1.25rem 1.05rem;border-radius:18px;box-shadow:var(--shadow)!important}
+.card::before{content:"";position:absolute;left:1.25rem;right:1.25rem;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--ca,transparent);opacity:.9;pointer-events:none}
+.card.n{--ca:#5b8fd0}.card.u{--ca:var(--urgent)}.card.r{--ca:var(--ok)}
+.card[data-card=all]{--ca:color-mix(in srgb,var(--fg) 55%,transparent)}
+.card[data-card=old]{--ca:var(--high)}
+.card[data-card=prog]{--ca:var(--high)}
+.card:hover{box-shadow:0 14px 30px rgba(14,27,44,.13)!important}
+.card>span{display:block;margin-top:.55rem;font-size:.72rem;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--mut)}
+html.ap .card.u.hot:not(:hover){border-color:color-mix(in srgb,var(--urgent) 38%,var(--line));background:linear-gradient(165deg,color-mix(in srgb,var(--urgent) 6%,var(--card)),var(--card));animation:pop .6s var(--ease) backwards;animation-delay:calc(.12s + var(--n)*50ms)}
+
+/* progress */
+.prog{height:10px;margin-top:1.3rem;background:color-mix(in srgb,var(--fg) 8%,var(--card));box-shadow:inset 0 1px 2px rgba(14,27,44,.08)}
+.progl{font-size:.8rem;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+
+/* section headings */
+.sec{display:flex;align-items:center;gap:.7rem;margin:2.3rem 0 .85rem;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec em{order:1;margin:0;padding:.05rem .55rem;border-radius:99px;background:color-mix(in srgb,var(--high) 16%,transparent);font-size:.72rem;letter-spacing:.02em}
+.sec em:empty{display:none}
+
+/* in-progress and property cards */
+.ip-card{border-radius:14px;border-left-width:3px;padding:.95rem 1.05rem}
+.ip-card b{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.ip-card span{margin-top:.3rem;font-size:.95rem;font-weight:500;line-height:1.4}
+.ip-card small{margin-top:.55rem;font-size:.78rem}
+.tp{border-radius:12px}
+.tp span{font-weight:600}
+.tp u{border-radius:99px}.tp i{height:7px;border-radius:99px}
+.mix{border-radius:14px;gap:3px;height:48px}
+.mix span{font-weight:600;letter-spacing:.01em}
+
+/* filters */
+.chip{font-weight:600;letter-spacing:.005em}
+.chip[aria-pressed=true]{box-shadow:0 4px 12px color-mix(in srgb,var(--ink2) 24%,transparent)}
+.search input{box-shadow:inset 0 1px 2px rgba(14,27,44,.04)}
+.meta{font-size:.8rem;font-weight:600;letter-spacing:.02em;margin:1.1rem 0 .6rem}
+
+/* table */
+.list{border-radius:18px;box-shadow:var(--shadow)}
+.head{padding:.75rem 1.15rem;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.head span{white-space:nowrap}
+@media (min-width:1041px){.row,.head{grid-template-columns:86px 150px minmax(0,1fr) 76px 120px 74px 196px}}
+.row{padding:.95rem 1.15rem}
+.row:hover{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.prop{font-weight:650;letter-spacing:.005em}
+.iss{font-weight:500;line-height:1.45}
+.rep{font-variant-numeric:tabular-nums}
+.pri{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .65rem .2rem .55rem;font-size:.72rem;letter-spacing:.02em}
+.pri::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.days b{font-weight:650}
+.src{font-weight:600;letter-spacing:.01em}
+.grp{font-size:.7rem;letter-spacing:.09em}
+
+/* status dropdown: keep the arrow on every state */
+.row[data-status=progress] .stc select,.row[data-status=resolved] .stc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center}
+.row[data-status=progress] .stc select{background-color:color-mix(in srgb,var(--high) 16%,var(--card))}
+.row[data-status=resolved] .stc select{background-color:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.stc select{padding-top:.42rem;padding-bottom:.42rem;box-shadow:0 1px 2px rgba(14,27,44,.05)}
+.stc select:hover{border-color:color-mix(in srgb,var(--fg) 30%,var(--line))}
+.stc small{font-weight:600}
+
+/* guest report and notes */
+.gr{margin-top:.55rem;padding:.55rem .75rem .6rem .8rem;border-left:3px solid color-mix(in srgb,var(--c,var(--mut)) 70%,transparent);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--fg) 4%,transparent);transition:background .15s ease}
+.gr:hover{background:color-mix(in srgb,var(--fg) 6.5%,transparent)}
+.gr b{display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem;font-size:.66rem;letter-spacing:.09em}
+.gr b::after{content:"";width:12px;height:12px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");transition:transform .2s ease}
+.gr.open b::after{transform:rotate(180deg)}
+.gr span{font-size:.86rem;line-height:1.5;color:color-mix(in srgb,var(--fg) 88%,transparent)}
+.note{margin-top:.45rem;font-size:.82rem}
+
+/* toast and sync */
+#toast{border-radius:14px;padding:.8rem 1.1rem;font-weight:500}
+.ghost{font-weight:600}
+
+/* empty and loading */
+.empty b{font-size:1.3rem}
+.skel i{border-radius:16px}
+
+/* phones */
+@media (max-width:640px){
+ .card{padding:1rem 1.05rem .95rem}
+ .card>span{font-size:.68rem}
+ .row{padding:1rem 1.1rem 1rem 1.3rem}
+ .gr{padding:.5rem .7rem .55rem}
+ .sec{margin-top:2rem}
+ .bar-tools{border-radius:26px}
+}
+@media (prefers-color-scheme:dark){
+ .gr{background:color-mix(in srgb,#fff 4.5%,transparent)}
+ .gr:hover{background:color-mix(in srgb,#fff 7.5%,transparent)}
+ .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.35)!important}
+ .card.u{--ca:var(--urgent)}
+ html.ap .card.u.hot:not(:hover){background:linear-gradient(165deg,color-mix(in srgb,var(--urgent) 9%,var(--card)),var(--card))}
+}
+@media print{.gr{background:none;box-shadow:none;padding:0}.gr b::after{display:none}}
+</style>
 </body></html>
