@@ -513,6 +513,7 @@ function adoptList(list,props,quiet){
   var t0=knownT[lkey(x)]||x.t;
   var o={id:x.id,t:RANK[t0]!==undefined?t0:'routine',p:x.p,i:x.i,r:String(x.r||''),d:Math.max(0,+x.d||0),s:String(x.s||'')};
   if(x.init==='resolved'||x.init==='progress')o.init=x.init;
+  var gv=x.g||x.guest||x.report;if(gv)o.g=String(gv);
   if(x.n)o.n=String(x.n);
   if(x.rd){o.rd=String(x.rd);o.rts=+x.rts||0}
   return o});
@@ -562,15 +563,17 @@ var NEW_DAYS=7;   /* the New tab = outstanding tickets reported in the last 7 da
 function match(x){var s=S(x),a=s!=='resolved';
  if(tab==='all'&&!a)return false;if(tab==='new'&&!(a&&x.d<NEW_DAYS))return false;if(tab==='open'&&s!=='open')return false;if(tab==='prog'&&s!=='progress')return false;if(tab==='resolved'&&a)return false;
  if(pri!=='all'&&x.t!==pri)return false;if(fOld&&!(a&&x.d>=60))return false;if(fProg&&s!=='progress')return false;
- return !q||(x.p+' '+x.i+' '+x.s+' '+(x.n||'')).toLowerCase().indexOf(q)>=0}
+ return !q||(x.p+' '+x.i+' '+x.s+' '+(x.n||'')+' '+(x.g||'')).toLowerCase().indexOf(q)>=0}
 function cmp(a,b){var pa=a.p.toLowerCase(),pb=b.p.toLowerCase();
  if(sort==='recent')return RTS(b)-RTS(a)||b.d-a.d;if(sort==='oldest')return b.d-a.d;if(sort==='newest')return a.d-b.d||RANK[a.t]-RANK[b.t];
  if(sort==='property')return pa<pb?-1:pa>pb?1:b.d-a.d;return RANK[a.t]-RANK[b.t]||b.d-a.d}
 function noteHtml(x){return x.n?'<span class="note" title="Tap to expand"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span>'+esc(x.n)+'</span></span>':''}
+function guestHtml(x){if(!x.g)return '';var a=String(x.g).replace(/\s+/g,' ').trim().toLowerCase(),b=String(x.i).replace(/\s+/g,' ').trim().toLowerCase();if(!a||a===b)return '';
+ return '<div class="gr" role="button" tabindex="0" aria-expanded="false" title="Click to expand"><b>Guest report</b><span>'+esc(x.g)+'</span></div>'}
 function opt(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'}
 function row(x,i,anim){var s=S(x),done=s==='resolved';
  return '<div class="row'+(anim?(i<22||!IO?' in':' rv'):'')+(fresh[x.id]&&Date.now()-fresh[x.id]<9000?' fresh':'')+'" data-k="'+D.indexOf(x)+'" data-status="'+s+'" style="--i:'+Math.min(i,14)+'">'+
- '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+noteHtml(x)+'</span><span class="rep">'+esc(x.r)+'</span>'+
+ '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+guestHtml(x)+noteHtml(x)+'</span><span class="rep">'+esc(x.r)+'</span>'+
  '<span class="days'+(!done&&x.d>=60?' old':'')+'"><span class="bar"><i style="width:'+Math.min(100,x.d/250*100)+'%"></i></span><b>'+x.d+'</b></span><span class="src">'+esc(x.s)+'</span>'+
  '<span class="stc">'+(pend&&pend.id===x.id?cfmHtml(x):'<select aria-label="Status">'+opt('open','Open',s)+opt('progress','In progress',s)+opt('resolved','Resolved',s)+'</select>'+(done?'<small>Resolved '+esc(RD(x))+'</small>':''))+'</span></div>'}
 function render(anim){
@@ -675,7 +678,8 @@ $('#rows').addEventListener('change',function(e){if(e.target.tagName!=='SELECT')
  var x=D[+e.target.closest('.row').dataset.k],v=e.target.value;if(!x||v===S(x))return;askChange(x,v)});
 $('#rows').addEventListener('click',function(e){if(e.target.closest('.cfm-yes'))confirmPend();else if(e.target.closest('.cfm-no'))cancelPend(true)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')cancelPend(true)});
-$('#rows').addEventListener('click',function(e){var n=e.target.closest('.note');if(n)n.classList.toggle('open')});
+$('#rows').addEventListener('click',function(e){var n=e.target.closest('.note');if(n)n.classList.toggle('open');var g=e.target.closest('.gr');if(g){var o=g.classList.toggle('open');g.setAttribute('aria-expanded',o)}});
+$('#rows').addEventListener('keydown',function(e){var g=e.target.closest&&e.target.closest('.gr');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();var o=g.classList.toggle('open');g.setAttribute('aria-expanded',o)}});
 $('#undo').addEventListener('click',function(){if(undo)undo();$('#toast').classList.remove('on')});
 $$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){view({tab:b.dataset.tab})})});
 $$('[data-pri]').forEach(function(b){b.addEventListener('click',function(){pri=b.dataset.pri;reflect();render(true)})});
@@ -692,7 +696,7 @@ document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeE
 addEventListener('resize',ind);
 /* soft light that follows the mouse over cards (mouse only) */
 document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var el=e.target.closest&&e.target.closest('.card,.ip-card,.tp');if(!el)return;var r=el.getBoundingClientRect();el.style.setProperty('--sx',(e.clientX-r.left)+'px');el.style.setProperty('--sy',(e.clientY-r.top)+'px');
- if(!RM&&(el.classList.contains('card')||el.classList.contains('ip-card'))){var tx=(e.clientX-r.left)/r.width-.5,ty=(e.clientY-r.top)/r.height-.5;el.style.transform='perspective(900px) rotateX('+(-ty*9).toFixed(2)+'deg) rotateY('+(tx*11).toFixed(2)+'deg) translateZ(8px)'}},{passive:true});
+ if(!RM&&(el.classList.contains('card')||el.classList.contains('ip-card'))){var tx=(e.clientX-r.left)/r.width-.5,ty=(e.clientY-r.top)/r.height-.5;el.style.transform='perspective(900px) rotateX('+(-ty*3).toFixed(2)+'deg) rotateY('+(tx*4).toFixed(2)+'deg) translateZ(3px)'}},{passive:true});
 document.addEventListener('pointerout',function(e){var el=e.target.closest&&e.target.closest('.card,.ip-card');if(el&&!el.contains(e.relatedTarget))el.style.transform=''},true);
 /* top bar gets a soft shadow once you scroll */
 var scTick=false;addEventListener('scroll',function(){if(scTick)return;scTick=true;requestAnimationFrame(function(){scTick=false;var y=window.scrollY||0;document.body.classList.toggle('scrolled',y>6);document.documentElement.style.setProperty('--hs',Math.min(1,y/320).toFixed(3))})},{passive:true});
@@ -849,11 +853,69 @@ main.wrap{overflow-x:clip}
  var cards=d.querySelector('.cards'),ov=d.getElementById('ov'),busy=false,px=0,py=0;
  function apply(){busy=false;if(lite())return;
   hd.style.setProperty('--px',px.toFixed(3));hd.style.setProperty('--py',py.toFixed(3));
-  if(h1){h1.style.setProperty('--hx',(px*8).toFixed(2)+'deg');h1.style.setProperty('--hy',(-py*6).toFixed(2)+'deg')}
-  if(cards&&ov&&!ov.hidden){cards.style.setProperty('--cx',(px*5).toFixed(2)+'deg');cards.style.setProperty('--cy',(-py*4).toFixed(2)+'deg')}}
+  if(h1){h1.style.setProperty('--hx',(px*3).toFixed(2)+'deg');h1.style.setProperty('--hy',(-py*2).toFixed(2)+'deg')}
+  if(cards&&ov&&!ov.hidden){cards.style.setProperty('--cx',(px*1.2).toFixed(2)+'deg');cards.style.setProperty('--cy',(-py*1).toFixed(2)+'deg')}}
  if(hd&&matchMedia('(hover:hover)').matches&&!RM)
   addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;if(!busy){busy=true;requestAnimationFrame(apply)}},{passive:true});
 })();
 </script>
 
+
+<style id="tuned">
+/* ===== Tuned: same 3D / glass / gloss look, but smooth and calm (no dizzy swings, no bounce, no flip) ===== */
+:root{--smooth:cubic-bezier(.22,.8,.24,1)}
+
+/* tab page transition: still a 3D swing, but short, shallow, no blur */
+@keyframes vtout{to{opacity:0;transform:perspective(1800px) translateX(calc(var(--d,1)*-3%)) translateZ(-90px) rotateY(calc(var(--d,1)*-6deg))}}
+@keyframes vtin{from{opacity:0;transform:perspective(1800px) translateX(calc(var(--d,1)*3%)) translateZ(-90px) rotateY(calc(var(--d,1)*6deg))}}
+::view-transition-old(root){animation:vtout .28s ease-in both}
+::view-transition-new(root){animation:vtin .4s var(--smooth) both}
+@keyframes slide{from{opacity:0;transform:perspective(1400px) translateX(calc(var(--dx,0px)*.4)) translateZ(-60px) rotateY(calc(var(--ry,0deg)*.5))}}
+.slide{animation-duration:.4s}
+
+/* table rows: gentle rise with a slight tilt, no flipping */
+@keyframes rowin{from{opacity:0;transform:perspective(900px) rotateX(-5deg) translateY(6px)}to{opacity:1;transform:none}}
+.row.in{animation-duration:.35s;animation-delay:calc(var(--i)*14ms)}
+.row.rv{transform:perspective(900px) rotateX(-5deg) translateY(8px)}
+.row.rv.on{transform:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .row:hover{translate:0 0 5px;box-shadow:0 8px 22px rgba(14,27,44,.11)}
+}
+
+/* stat cards: soft depth, small tilt, no jump */
+@keyframes pop{from{opacity:0;transform:perspective(1000px) translateY(14px) translateZ(-40px) rotateX(-8deg) scale(.98)}}
+.card{transition:transform .35s var(--smooth),border-color .2s ease,box-shadow .25s ease}
+.card:hover{box-shadow:0 10px 26px rgba(14,27,44,.12)}
+.cards{transition:transform .5s var(--smooth)}
+.card>b{transform:translateZ(14px)}.card>span{transform:translateZ(6px)}
+.ip-card{transition:transform .3s var(--smooth),box-shadow .25s ease}
+h1{transition:transform .5s var(--smooth)}
+
+/* tab pill: smooth slide, tiny stretch, no overshoot */
+.tabs .ind{transition:transform .3s var(--smooth),width .3s var(--smooth)}
+@keyframes indst{0%{scale:1 1}40%{scale:1.05 .96}100%{scale:1 1}}
+@keyframes tibob{0%{transform:none}40%{transform:translateY(-2px) scale(1.08)}100%{transform:none}}
+.tabs .ind.go{animation-duration:.4s;animation-timing-function:var(--smooth)}
+.tabs button[aria-selected=true] .ti{animation-duration:.4s;animation-timing-function:var(--smooth)}
+
+/* number pops, check mark, confirm box, toast: no big bounce or flip */
+@keyframes popn{0%{transform:scale(.92)}100%{transform:scale(1)}}
+.pop{animation:popn .3s var(--smooth)}
+@keyframes okpop{from{opacity:0;transform:perspective(420px) rotateY(-50deg) scale(.7)}}
+@keyframes cfin{from{opacity:0;transform:perspective(520px) rotateX(-20deg) translateY(3px)}}
+#toast{transition:opacity .25s ease,transform .3s var(--smooth)}
+
+/* moving grid in the header: slower, so it does not pull the eye */
+.floor i{animation-duration:9s}
+
+/* Guest report */
+.gr{margin-top:.45rem;padding:.1rem 0 .1rem .7rem;border-left:2px solid var(--line);font-size:.84rem;line-height:1.45;color:var(--fg);cursor:pointer;border-radius:0 4px 4px 0}
+.gr:hover{border-left-color:var(--mut)}
+.gr:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
+.gr b{display:block;margin-bottom:.1rem;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.gr span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.gr.open span{display:block;-webkit-line-clamp:unset}
+.row[data-status=resolved] .gr{opacity:.8}
+@media print{.gr span{display:block;-webkit-line-clamp:unset}}
+</style>
 </body></html>
