@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1b2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maintenance"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1b2c'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%237fdcc3' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><title>Outstanding Maintenance Review</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'"><style>
-:root{--ink:#0e1b2c;--ink2:#1b2d45;--bg:#f4f6f9;--card:#fff;--fg:#17212e;--mut:#5f6c7b;--line:#e3e8ef;--urgent:#c93a2e;--high:#d78a12;--routine:#2f7d6d;--ok:#2f7d6d;--shadow:0 1px 2px rgba(14,27,44,.05),0 10px 28px rgba(14,27,44,.07)}
-@media (prefers-color-scheme:dark){:root{--bg:#0b121b;--card:#121c28;--fg:#e8edf3;--mut:#93a1b2;--line:#233245;--urgent:#ef6b5f;--high:#efab3f;--routine:#52b9a3;--ok:#52b9a3;--shadow:none}}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1b2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maintenance"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1b2c'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%237fdcc3' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><title>Outstanding Maintenance Review</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'"><style>
+:root{color-scheme:light;--ink:#0e1b2c;--ink2:#1b2d45;--bg:#f4f6f9;--card:#fff;--fg:#17212e;--mut:#5f6c7b;--line:#e3e8ef;--urgent:#c93a2e;--high:#d78a12;--routine:#2f7d6d;--ok:#2f7d6d;--shadow:0 1px 2px rgba(14,27,44,.05),0 10px 28px rgba(14,27,44,.07)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0b121b;--card:#121c28;--fg:#e8edf3;--mut:#93a1b2;--line:#233245;--urgent:#ef6b5f;--high:#efab3f;--routine:#52b9a3;--ok:#52b9a3;--shadow:none}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
@@ -434,8 +434,31 @@ header .wrap{transform:translate3d(0,calc(var(--hs,0)*34px),0);opacity:calc(1 - 
  .row:hover{translate:0 0 14px;z-index:2;box-shadow:0 14px 34px rgba(14,27,44,.16)}
  .row:hover::before{width:6px}
 }
+
+/* ===== Pull-cord theme switch ===== */
+.cord{position:absolute;top:0;right:calc(max(0px,(100% - 1180px)/2) - 10px);width:100px;height:200px;z-index:2;pointer-events:none}
+.cord canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.cord-btn{all:unset;display:block;box-sizing:border-box;position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;will-change:transform}
+.cord-btn:active{cursor:grabbing}
+.cord-btn:focus-visible{outline:2px solid #7fdcc3;outline-offset:-4px}
+.btns{margin-right:1.1rem}
+@media (max-width:640px){.btns{margin-right:1.5rem}}
+@media print{.cord{display:none}}
+/* smooth theme fade: the theme colours are registered so the browser can blend them frame by frame */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#f4f6f9}
+@property --card{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --fg{syntax:'<color>';inherits:true;initial-value:#17212e}
+@property --mut{syntax:'<color>';inherits:true;initial-value:#5f6c7b}
+@property --line{syntax:'<color>';inherits:true;initial-value:#e3e8ef}
+@property --urgent{syntax:'<color>';inherits:true;initial-value:#c93a2e}
+@property --high{syntax:'<color>';inherits:true;initial-value:#d78a12}
+@property --routine{syntax:'<color>';inherits:true;initial-value:#2f7d6d}
+@property --ok{syntax:'<color>';inherits:true;initial-value:#2f7d6d}
+html{--fd:.7s;transition:--bg var(--fd) ease,--card var(--fd) ease,--fg var(--fd) ease,--mut var(--fd) ease,--line var(--fd) ease,--urgent var(--fd) ease,--high var(--fd) ease,--routine var(--fd) ease,--ok var(--fd) ease}
+html.fast{--fd:.35s}
+@media (prefers-reduced-motion:reduce){html{transition:none}}
 </style></head><body>
-<header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><canvas id="hero3d" aria-hidden="true"></canvas><div class="wrap">
+<header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><canvas id="hero3d" aria-hidden="true"></canvas><div class="cord" id="cord"><canvas id="cordc" aria-hidden="true"></canvas><button type="button" class="cord-btn" id="cordbtn" role="switch" aria-checked="false" aria-label="Light theme. Pull the cord to switch between light and dark" title="Pull the cord"></button></div><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · <span id="dt">Dec 3, 2026</span><span id="upd"></span></span><div class="btns"><button class="ghost" id="syncbtn" hidden><svg class="rf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg><span id="synclbl">Sync</span></button></div></div>
 <h1 aria-label="Outstanding Maintenance Review"><span class="w"><span style="--k:0">Outstanding</span></span> <span class="w"><span style="--k:1">Maintenance</span></span> <span class="w"><span style="--k:2">Review</span></span></h1><p class="lead fx" style="--n:3" id="lead"></p></div></header>
 <div class="bar-tools"><div class="wrap"><div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tl">Overview</span></button><button role="tab" data-tab="new" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="tl">New</span><em id="t-new"></em></button><button role="tab" data-tab="all" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="tl">Outstanding</span><em id="t-all"></em></button><button role="tab" data-tab="prog" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tl">In progress</span><em id="t-prog"></em></button><button role="tab" data-tab="resolved" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="tl">Resolved</span><em id="t-res"></em></button></div></div></div>
@@ -1025,13 +1048,186 @@ html.ap .card.u.hot:not(:hover){border-color:color-mix(in srgb,var(--urgent) 38%
  .sec{margin-top:2rem}
  .bar-tools{border-radius:26px}
 }
-@media (prefers-color-scheme:dark){
- .gr{background:color-mix(in srgb,#fff 4.5%,transparent)}
- .gr:hover{background:color-mix(in srgb,#fff 7.5%,transparent)}
- .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.35)!important}
- .card.u{--ca:var(--urgent)}
- html.ap .card.u.hot:not(:hover){background:linear-gradient(165deg,color-mix(in srgb,var(--urgent) 9%,var(--card)),var(--card))}
-}
+html[data-theme="dark"] .gr{background:color-mix(in srgb,#fff 4.5%,transparent)}
+html[data-theme="dark"] .gr:hover{background:color-mix(in srgb,#fff 7.5%,transparent)}
+html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] .card.u{--ca:var(--urgent)}
+html[data-theme="dark"].ap .card.u.hot:not(:hover){background:linear-gradient(165deg,color-mix(in srgb,var(--urgent) 9%,var(--card)),var(--card))}
 @media print{.gr{background:none;box-shadow:none;padding:0}.gr b::after{display:none}}
 </style>
+<script>
+/* Pull-cord theme switch: a small verlet-rope physics toy. Drag / tap / Enter / Space to pull. */
+(function(){
+ var root=document.documentElement,box=document.getElementById('cord'),cv=document.getElementById('cordc'),btn=document.getElementById('cordbtn');
+ if(!box||!cv||!cv.getContext)return;
+ var ctx=cv.getContext('2d');if(!ctx)return;
+ var RM=matchMedia('(prefers-reduced-motion:reduce)').matches,
+     low=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+
+ /* ---------- theme ---------- */
+ function cur(){return root.getAttribute('data-theme')==='light'?'light':'dark'}
+ function sync(){btn.setAttribute('aria-checked',cur()==='light'?'true':'false')}
+ function apply(t){root.setAttribute('data-theme',t);sync()}
+ function setTheme(t){
+  try{localStorage.setItem('theme',t)}catch(e){}
+  /* the colours fade in CSS (registered custom properties); weak devices get a shorter fade, reduced motion switches instantly */
+  root.classList.toggle('fast',!!low);
+  apply(t);
+ }
+ function flip(){setTheme(cur()==='light'?'dark':'light');try{navigator.vibrate&&navigator.vibrate(9)}catch(e){}}
+ try{var mq=matchMedia('(prefers-color-scheme:dark)'),mh=function(ev){var sv=null;try{sv=localStorage.getItem('theme')}catch(_){}if(sv!=='light'&&sv!=='dark')apply(ev.matches?'dark':'light')};
+  mq.addEventListener?mq.addEventListener('change',mh):mq.addListener&&mq.addListener(mh)}catch(e){}
+ sync();
+
+ /* ---------- geometry & tuning ---------- */
+ var W=100,AX=64,SEG=6.2,MAXPULL=44,TRIG=17,HANDLE=26;
+ var G=.72,DAMP=RM?.88:.99,ITER=low?16:24,KS=.03,CS=RM?.5:.2,REST=.3,HW=.35;
+ var N,L,H,P,DPR=Math.min(window.devicePixelRatio||1,low?1.5:2);
+ var beadS,handleS,capG,bs=3,SPR=Math.ceil(bs*2+2);
+
+ function build(){
+  N=innerWidth<560?13:17;L=N*SEG;
+  P=[];for(var i=0;i<=N;i++)P.push({x:AX,y:i*SEG,px:AX,py:i*SEG,w:i===0?0:(i===N?HW:1)});
+  s=0;sv=0;dragging=false;tug=-1;
+  for(var k=0;k<260;k++)step();          /* let the chain hang under its own weight, then measure it */
+  L=P[N].y;H=Math.ceil(L+HANDLE+MAXPULL+16);
+  box.style.height=H+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  quiet=0;
+ }
+
+ /* pre-rendered sprites keep drawing cheap on weak phones */
+ function sprites(){
+  var d=DPR,c=document.createElement('canvas'),x;
+  c.width=c.height=Math.ceil(SPR*d);x=c.getContext('2d');x.scale(d,d);
+  var g=x.createRadialGradient(SPR/2-1,SPR/2-1.1,.2,SPR/2,SPR/2,bs);
+  g.addColorStop(0,'#fff6cf');g.addColorStop(.35,'#e2b94f');g.addColorStop(.8,'#9a6b1c');g.addColorStop(1,'#5a3c0c');
+  x.fillStyle=g;x.beginPath();x.arc(SPR/2,SPR/2,bs,0,6.2832);x.fill();beadS=c;
+  var hw=18,hh=HANDLE+2,h=document.createElement('canvas');h.width=Math.ceil(hw*d);h.height=Math.ceil(hh*d);x=h.getContext('2d');x.scale(d,d);
+  var cx=hw/2;
+  x.beginPath();x.moveTo(cx,2);x.bezierCurveTo(cx+1.8,8,cx+8.2,12,cx+8.2,19);x.arc(cx,19,8.2,0,Math.PI,false);x.bezierCurveTo(cx-8.2,12,cx-1.8,8,cx,2);x.closePath();
+  g=x.createRadialGradient(cx-3,16,1,cx,19,10.5);
+  g.addColorStop(0,'#fff3c2');g.addColorStop(.3,'#e6bd52');g.addColorStop(.75,'#a2711e');g.addColorStop(1,'#5b3d0c');
+  x.fillStyle=g;x.fill();x.lineWidth=.8;x.strokeStyle='rgba(60,38,6,.6)';x.stroke();
+  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(cx-3,15,1.6,3.4,.35,0,6.2832);x.fill();
+  x.fillStyle='#7a5416';x.beginPath();x.arc(cx,3.6,1.6,0,6.2832);x.fill();
+  handleS=h;
+  capG=ctx.createLinearGradient(0,0,0,9);capG.addColorStop(0,'#caa04a');capG.addColorStop(1,'#6b4a12');
+ }
+
+ /* ---------- physics (fixed 60 Hz step) ---------- */
+ /* The chain is an inextensible verlet rope. Its top end slides through a spring-loaded switch (s = how far it
+    has been pulled out), so letting go makes the whole cord snap back, overshoot and bounce on the stop. */
+ var dragging=false,tx=0,ty=0,tug=-1,armed=true,quiet=0,raf=0,last=0,acc=0,s=0,sv=0;
+ function step(){
+  var i,p,vx,vy,pin=dragging;
+  if(tug>=0){pin=true;var k=Math.min(1,tug/8);tx=AX;ty=L+MAXPULL*.8*Math.sin(k*1.5708);tug++;if(tug>9){tug=-1;pin=false}}
+  if(pin){
+   var ddx=Math.min(tx-AX,L*.98),st=ty-Math.sqrt(L*L-ddx*ddx);st=Math.max(0,Math.min(MAXPULL,st));
+   var d=(st-s)*.6;s+=d;sv=d;
+  }else{
+   sv+=-KS*s-CS*sv;s+=sv;
+   if(s<0){s=0;sv=Math.abs(sv)>1.2?-sv*REST:0}
+  }
+  var a=P[0];a.x=AX;a.px=AX;a.y=s;a.py=s;
+  for(i=1;i<=N;i++){
+   p=P[i];vx=(p.x-p.px)*DAMP;vy=(p.y-p.py)*DAMP;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+G;
+  }
+  if(pin){var h=P[N];h.x+=(tx-h.x)*.55;h.y+=(ty-h.y)*.55;h.px=h.x;h.py=h.y}
+  for(var it=0;it<ITER;it++){
+   for(i=0;i<N;i++){
+    var A=P[i],B=P[i+1],dx=B.x-A.x,dy=B.y-A.y,dd=Math.sqrt(dx*dx+dy*dy)||.0001,df=(dd-SEG)/dd,wa=A.w,wb=B.w,ws=wa+wb;
+    A.x+=dx*df*wa/ws;A.y+=dy*df*wa/ws;B.x-=dx*df*wb/ws;B.y-=dy*df*wb/ws;
+   }
+   if(pin){var hh=P[N];hh.x=tx;hh.y=ty}
+  }
+  /* click when pulled past the detent, like a real lamp */
+  if(s>TRIG&&armed){armed=false;flip()}
+  else if(s<TRIG-9&&!armed&&!dragging&&tug<0)armed=true;
+  var e=0;for(i=1;i<=N;i++){e+=Math.abs(P[i].x-P[i].px)+Math.abs(P[i].y-P[i].py)}
+  quiet=(e<.3&&s<.05&&Math.abs(sv)<.05&&!pin)?quiet+1:0;
+ }
+ function active(){return dragging||tug>=0||quiet<45}
+
+ /* ---------- drawing ---------- */
+ var px=[],py=[],cum=[];
+ function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  var n=N+2,i;px[0]=AX;py[0]=0;cum[0]=0;
+  for(i=0;i<=N;i++){px[i+1]=P[i].x;py[i+1]=P[i].y}
+  for(i=1;i<n;i++){var dx=px[i]-px[i-1],dy=py[i]-py[i-1];cum[i]=cum[i-1]+Math.sqrt(dx*dx+dy*dy)}
+  var total=cum[n-1];
+  /* thread behind the beads */
+  ctx.lineWidth=1.3;ctx.strokeStyle='#6f4f14';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(px[0],py[0]);
+  for(i=1;i<n;i++)ctx.lineTo(px[i],py[i]);ctx.stroke();
+  /* soft contact shadow */
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();
+  /* beads at constant spacing, measured back from the handle so they slide out of the switch */
+  var seg=n-2,bx=[],by=[],s,t,m=0;
+  for(s=total-SEG;s>2;s-=SEG){
+   while(seg>0&&cum[seg]>s)seg--;
+   var len=cum[seg+1]-cum[seg]||1;t=(s-cum[seg])/len;
+   bx[m]=px[seg]+(px[seg+1]-px[seg])*t;by[m]=py[seg]+(py[seg+1]-py[seg])*t;m++;
+   ctx.moveTo(bx[m-1]+bs+1,by[m-1]+1.6);ctx.arc(bx[m-1]+1,by[m-1]+1.6,bs,0,6.2832);
+  }
+  ctx.fill();
+  for(i=0;i<m;i++)ctx.drawImage(beadS,bx[i]-SPR/2,by[i]-SPR/2,SPR,SPR);
+  /* handle, hanging along the last segment */
+  var ex=P[N].x,ey=P[N].y,ddx=ex-P[N-1].x,ddy=ey-P[N-1].y,th=Math.atan2(-ddx,ddy),sc=1+.1*Math.min(1,s/MAXPULL);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(ex+2.5+Math.sin(th)*-10,ey+HANDLE-6,7,8.5,th,0,6.2832);ctx.fill();
+  ctx.save();ctx.translate(ex,ey-1);ctx.rotate(th);ctx.scale(sc,sc);ctx.drawImage(handleS,-9,0,18,HANDLE+2);ctx.restore();
+  /* ceiling cap */
+  ctx.fillStyle=capG;ctx.beginPath();ctx.ellipse(AX,0,9,8,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(AX-5,0,3,2);
+  /* keep the invisible hit target on the handle */
+  btn.style.transform='translate3d('+Math.round(ex-22)+'px,'+Math.round(ey+HANDLE/2-22)+'px,0)';
+ }
+
+ function frame(t){
+  raf=0;if(!last)last=t;var dt=Math.min(100,t-last);last=t;acc+=dt;var c=0;
+  while(acc>=16.667&&c<6){step();acc-=16.667;c++}
+  if(c>=6)acc=0;
+  draw();
+  if(active())raf=requestAnimationFrame(frame);else last=0;
+ }
+ function wake(){quiet=0;if(!raf){last=0;raf=requestAnimationFrame(frame)}}
+
+ /* ---------- input ---------- */
+ var gox=0,goy=0,startY=0,moved=0,pid=null;
+ function pos(e){var r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+ function aim(e){
+  var q=pos(e),x=q[0]+gox,y=q[1]+goy;
+  x=Math.max(AX-44,Math.min(AX+20,x));y=Math.max(L*.55,y);
+  var dx=x-AX,dy=y,d=Math.sqrt(dx*dx+dy*dy),mx=L+MAXPULL;
+  if(d>mx){x=AX+dx*mx/d;y=dy*mx/d}
+  tx=x;ty=y;
+ }
+ btn.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();dragging=true;tug=-1;moved=0;startY=e.clientY;pid=e.pointerId;
+  var q=pos(e);gox=P[N].x-q[0];goy=P[N].y-q[1];aim(e);
+  try{btn.setPointerCapture(pid)}catch(_){}wake();
+ });
+ btn.addEventListener('pointermove',function(e){
+  if(!dragging||e.pointerId!==pid)return;
+  moved=Math.max(moved,Math.abs(e.clientY-startY));aim(e);wake();
+ });
+ function up(e){
+  if(!dragging||e.pointerId!==pid)return;dragging=false;
+  try{btn.releasePointerCapture(pid)}catch(_){}
+  if(e.type==='pointerup'&&moved<4&&s<TRIG){tug=0;armed=true}
+  wake();
+ }
+ btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);
+ btn.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();dragging=false;tug=0;armed=true;wake()}});
+ btn.addEventListener('contextmenu',function(e){e.preventDefault()});
+
+ /* ---------- start ---------- */
+ build();sprites();draw();
+ var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var n2=innerWidth<560?13:17;if(n2!==N){build();draw()}},150)});
+ /* a gentle nudge on load so it reads as something you can pull */
+ if(!RM)setTimeout(function(){if(scrollY<40&&!dragging&&quiet>=45){for(var i=3;i<=N;i++)P[i].px=P[i].x+.9*(i/N);wake()}},1100);
+
+})();
+
+</script>
 </body></html>
