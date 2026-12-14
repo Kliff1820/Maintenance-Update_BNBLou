@@ -719,7 +719,7 @@ function cmp(a,b){var pa=a.p.toLowerCase(),pb=b.p.toLowerCase();
  if(sort==='property')return pa<pb?-1:pa>pb?1:b.d-a.d;return RANK[a.t]-RANK[b.t]||b.d-a.d}
 function noteHtml(x){return x.n?'<span class="note" title="Tap to expand"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span>'+esc(x.n)+'</span></span>':''}
 function guestHtml(x){if(!x.g)return '';var a=String(x.g).replace(/\s+/g,' ').trim().toLowerCase(),b=String(x.i).replace(/\s+/g,' ').trim().toLowerCase();if(!a||a===b)return '';
- return '<div class="gr" role="button" tabindex="0" aria-expanded="false" title="Click to expand"><b>Guest report</b><span>'+esc(x.g)+'</span></div>'}
+ return '<div class="gr" role="button" tabindex="0" aria-expanded="false" title="Click to expand"><b>'+(/^\s*guest/i.test(x.s)?'Guest report':'Ops report')+'</b><span>'+esc(x.g)+'</span></div>'}
 function opt(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'}
 function row(x,i,anim){var s=S(x),done=s==='resolved';
  return '<div class="row'+(anim?(i<22||!IO?' in':' rv'):'')+(fresh[x.id]&&Date.now()-fresh[x.id]<9000?' fresh':'')+'" data-k="'+D.indexOf(x)+'" data-status="'+s+'" style="--i:'+Math.min(i,14)+'">'+
