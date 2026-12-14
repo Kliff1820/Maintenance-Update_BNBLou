@@ -458,9 +458,110 @@ html{--fd:.7s;transition:--bg var(--fd) ease,--card var(--fd) ease,--fg var(--fd
 html.fast{--fd:.35s}
 @media (prefers-reduced-motion:reduce){html{transition:none}}
 </style></head><body>
-<header><div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><canvas id="hero3d" aria-hidden="true"></canvas><div class="cord" id="cord"><canvas id="cordc" aria-hidden="true"></canvas><button type="button" class="cord-btn" id="cordbtn" role="switch" aria-checked="false" aria-label="Light theme. Pull the cord to switch between light and dark" title="Pull the cord"></button></div><div class="wrap">
+<header><div class="sky" id="sky" aria-hidden="true"></div><div class="cord" id="cord"><canvas id="cordc" aria-hidden="true"></canvas><button type="button" class="cord-btn" id="cordbtn" role="switch" aria-checked="false" aria-label="Light theme. Pull the cord to switch between light and dark" title="Pull the cord"></button></div><div class="wrap">
 <div class="top fx" style="--n:0"><span id="hdate">BNB Louisville · <span id="dt">Dec 3, 2026</span><span id="upd"></span></span><div class="btns"><button class="ghost" id="syncbtn" hidden><svg class="rf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg><span id="synclbl">Sync</span></button></div></div>
 <h1 aria-label="Outstanding Maintenance Review"><span class="w"><span style="--k:0">Outstanding</span></span> <span class="w"><span style="--k:1">Maintenance</span></span> <span class="w"><span style="--k:2">Review</span></span></h1><p class="lead fx" style="--n:3" id="lead"></p></div></header>
+<!-- ===== BNB Louisville skyline: night <-> day, driven by the theme switch ===== -->
+<style id="skycss">
+header::before,header::after,header .floor,header .orbs,#hero3d{display:none!important}
+header .sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;--tod:0;--t:calc(var(--tod)*var(--tod)*100%)}
+html[data-theme="light"] header .sky{--tod:1}
+header .sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+header .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,14,28,.62),rgba(6,14,28,.3) 42%,rgba(6,14,28,0) 72%);opacity:calc(.35 + var(--tod)*.65)}
+header h1,header .lead,header .top{text-shadow:0 1px 12px rgba(4,10,22,.4)}
+.sky .nt{opacity:calc(1 - var(--tod))}
+.sky .dy{opacity:var(--tod)}
+.sky .dk{opacity:min(calc(var(--tod)*2.6),calc((1 - var(--tod))*2.6))}
+.sky .stars{opacity:calc(1 - var(--tod)*3)}
+.sky .clouds{opacity:calc(var(--tod)*var(--tod)*.85)}
+.sky .moon{transform:translate(calc(1300px - var(--tod)*230px),calc(120px + var(--tod)*210px))}
+.sky .sun{transform:translate(calc(1380px - var(--tod)*80px),calc(330px - var(--tod)*210px))}
+.sky .sunc{fill:#ffe9a0}
+.sky .wv{opacity:clamp(0,calc((var(--w) - var(--tod))*8),1)}
+.sky .L{transform:translate(calc(var(--px,0)*var(--k)*-1px),calc(var(--py,0)*var(--k)*-.5px));transition:transform .6s ease-out}
+.sky .far{fill:#16253d}.sky .mid{fill:#0d1829}.sky .near{fill:#070e1a}.sky .br{stroke:#0a1322}
+html[data-theme="light"] .sky .far{fill:#6f8fb5}html[data-theme="light"] .sky .mid{fill:#3d5f88}html[data-theme="light"] .sky .near{fill:#274566}html[data-theme="light"] .sky .br{stroke:#2f4f77}
+@supports (color:color-mix(in srgb,red,blue)){
+.sky .far{fill:color-mix(in srgb,#6f8fb5 var(--t),#16253d)}
+.sky .mid{fill:color-mix(in srgb,#3d5f88 var(--t),#0d1829)}
+.sky .near{fill:color-mix(in srgb,#274566 var(--t),#070e1a)}
+.sky .br{stroke:color-mix(in srgb,#2f4f77 var(--t),#0a1322)}
+.sky .sunc{fill:color-mix(in srgb,#fff1b5 var(--t),#ff8a3d)}}
+.sky .st1{animation:sktw 3.1s ease-in-out infinite}.sky .st2{animation:sktw 4.3s ease-in-out .6s infinite}.sky .st3{animation:sktw 5.7s ease-in-out 1.4s infinite}
+.sky .cl{animation:skcd 140s ease-in-out infinite alternate}
+@keyframes sktw{50%{opacity:.35}}
+@keyframes skcd{to{transform:translateX(-110px)}}
+.sky.off *{animation-play-state:paused!important}
+.lite .sky *{animation:none!important}.lite .sky .L{transition:none}
+@media (max-width:640px){.sky .moon{transform:translate(calc(1505px - var(--tod)*230px),calc(120px + var(--tod)*210px))}.sky .sun{transform:translate(calc(1585px - var(--tod)*80px),calc(330px - var(--tod)*210px))}header .sky::after{background:linear-gradient(180deg,rgba(6,14,28,.45),rgba(6,14,28,.28) 60%,rgba(6,14,28,0))}}
+@media (prefers-reduced-motion:reduce){.sky *{animation:none!important}.sky .L{transition:none}}
+@media print{header .sky{display:none}}
+</style>
+<script>
+(function(){
+var root=document.documentElement,sky=document.getElementById('sky');if(!sky)return;
+var HZ=262,s=7,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rnd(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function f(n){return n.toFixed(1)}
+function row(x,end,w0,w1,h0,h1,gap){var a=[];while(x<end){var w=w0+rnd()*(w1-w0);a.push([x,w,h0+rnd()*(h1-h0)]);x+=w+rnd()*gap}return a}
+var WV=[[],[],[],[],[]];
+function bld(a,win,ant){var d='';a.forEach(function(b){var x=b[0],w=b[1],h=b[2],y=HZ-h;
+ d+='M'+f(x)+' '+HZ+'V'+f(y)+'h'+f(w)+'V'+HZ+'z';
+ if(ant&&h>92){var an=f(8+rnd()*10);d+='M'+f(x+w/2-1)+' '+f(y)+'v-'+an+'h2v'+an+'z'}
+ if(win)for(var yy=y+8;yy<HZ-8;yy+=11)for(var xx=x+5;xx<x+w-8;xx+=9)if(rnd()<.4)WV[(rnd()*5)|0].push('M'+f(xx)+' '+f(yy)+'h4v5h-4z')});return d}
+function span(a,b){var n=Math.round((b-a)/18),w=(b-a)/n,D=246,p=[],d='M'+a+' '+D+'H'+b,i;
+ for(i=0;i<=n;i++){var u=i/n*2-1,y=D-30*(1-u*u)-3;p.push([a+i*w,y]);d+='M'+f(a+i*w)+' '+D+'V'+f(y)}
+ d+='M'+p.map(function(q){return f(q[0])+' '+f(q[1])}).join('L');
+ for(i=0;i<n;i++)d+='M'+f(p[i][0])+' '+(i%2?f(p[i][1]):D)+'L'+f(p[i+1][0])+' '+(i%2?D:f(p[i+1][1]));return d}
+function stars(n){var d='';for(var i=0;i<n;i++)d+='M'+f(-40+rnd()*1680)+' '+f(rnd()*165)+'h.1';return d}
+function cloud(x,y,k){var e='';[[0,0,60,13],[-34,6,40,10],[38,5,44,11],[8,-9,34,10]].forEach(function(q){e+='<ellipse cx="'+(x+q[0]*k)+'" cy="'+(y+q[1]*k)+'" rx="'+q[2]*k+'" ry="'+q[3]*k+'"/>'});return e}
+var far=bld(row(-80,1700,26,60,34,86,6),0,0);
+var mid=bld(row(-80,1010,22,48,22,60,18),1,0)+bld(row(1010,1700,24,52,52,128,3),1,1)
+ +'M290 '+HZ+'V232h6V212l6-26 6 26v20h40V212l6-26 6 26v20h6v30z';
+var near=bld(row(-80,1700,14,40,7,18,2),0,0);
+var rf='';for(var i=0;i<22;i++)rf+='M'+f(1000+rnd()*600)+' '+HZ+'v'+f(8+rnd()*30);
+var wv=WV.map(function(p,i){return '<path class="wv" style="--w:'+(.2+i*.15)+'" fill="#ffd68a" d="'+p.join('')+'"/>'}).join('');
+sky.innerHTML='<svg viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><defs>'
++'<linearGradient id="skn" x2="0" y2="1"><stop offset="0" stop-color="#060b18"/><stop offset=".6" stop-color="#0f1d38"/><stop offset="1" stop-color="#243a63"/></linearGradient>'
++'<linearGradient id="skd" x2="0" y2="1"><stop offset="0" stop-color="#25589a"/><stop offset=".55" stop-color="#4f8ccb"/><stop offset="1" stop-color="#f3c48b"/></linearGradient>'
++'<radialGradient id="sku" cx="1300" cy="262" r="760" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 262) scale(1 .62) translate(0 -262)"><stop offset="0" stop-color="#ff9a55" stop-opacity=".95"/><stop offset=".45" stop-color="#d9687a" stop-opacity=".45"/><stop offset="1" stop-color="#d9687a" stop-opacity="0"/></radialGradient>'
++'<radialGradient id="skm"><stop offset="0" stop-color="#bcd0ff" stop-opacity=".5"/><stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/></radialGradient>'
++'<radialGradient id="sks"><stop offset="0" stop-color="#ffdc8a" stop-opacity=".9"/><stop offset="1" stop-color="#ffdc8a" stop-opacity="0"/></radialGradient>'
++'<linearGradient id="skwn" x2="0" y2="1"><stop offset="0" stop-color="#1b2d4e"/><stop offset="1" stop-color="#050a14"/></linearGradient>'
++'<linearGradient id="skwd" x2="0" y2="1"><stop offset="0" stop-color="#e0b88a"/><stop offset=".4" stop-color="#6e9bc8"/><stop offset="1" stop-color="#2d5f95"/></linearGradient></defs>'
++'<rect x="-100" width="1800" height="300" fill="url(#skn)"/>'
++'<rect class="dy" x="-100" width="1800" height="300" fill="url(#skd)"/>'
++'<rect class="dk" x="-100" width="1800" height="300" fill="url(#sku)"/>'
++'<g class="stars" fill="none" stroke="#fff" stroke-linecap="round"><path class="st1" stroke-width="1.2" d="'+stars(34)+'"/><path class="st2" stroke-width="1.9" d="'+stars(20)+'"/><path class="st3" stroke-width="2.6" d="'+stars(9)+'"/></g>'
++'<g class="clouds" fill="#fff" fill-opacity=".62"><g class="cl">'+cloud(1180,92,1)+cloud(1480,62,.7)+'</g><g class="cl" style="animation-duration:190s">'+cloud(820,70,.8)+cloud(520,104,1.1)+'</g></g>'
++'<g class="moon"><circle r="78" fill="url(#skm)"/><circle r="24" fill="#eef3ff"/><circle cx="-7" cy="-5" r="4" fill="#cfd8ee"/><circle cx="8" cy="8" r="6" fill="#d6def2"/></g>'
++'<g class="sun"><circle r="170" fill="url(#sks)"/><circle class="sunc" r="30"/></g>'
++'<g class="L" style="--k:3"><path class="far" d="'+far+'"/></g>'
++'<g class="L" style="--k:7"><path class="mid" d="'+mid+'"/>'+wv+'</g>'
++'<g class="L" style="--k:9"><path class="br" fill="none" stroke-width="2" d="'+span(1015,1285)+span(1285,1555)+'M960 262L1015 246M1555 246H1700"/><path class="mid" d="M1011 246h8v16h-8zM1281 246h8v16h-8zM1551 246h8v16h-8z"/></g>'
++'<rect y="262" x="-100" width="1800" height="40" fill="url(#skwn)"/><rect class="dy" y="262" x="-100" width="1800" height="40" fill="url(#skwd)"/>'
++'<path class="nt" fill="none" stroke="#ffd68a" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 4" d="'+rf+'"/>'
++'<g class="L" style="--k:12"><path class="near" d="'+near+'"/></g></svg>';
+
+/* ---- animate time-of-day (0 night -> 1 day) when the theme changes ---- */
+var cur=-1,raf=0;
+function tgt(){return root.getAttribute('data-theme')==='light'?1:0}
+function set(v){cur=v;sky.style.setProperty('--tod',v.toFixed(4))}
+function go(to){
+ if(raf){cancelAnimationFrame(raf);raf=0}
+ if(RM||cur<0||!window.requestAnimationFrame){set(to);return}
+ var from=cur,d=Math.abs(to-from);if(d<.001){set(to);return}
+ var low=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||root.classList.contains('lite'),
+     dur=(low?1400:2600)*Math.max(.35,d),t0=0;
+ (function step(now){if(!t0)t0=now;var p=Math.min(1,(now-t0)/dur);
+  set(from+(to-from)*(-(Math.cos(Math.PI*p)-1)/2));
+  raf=p<1?requestAnimationFrame(step):0})(performance.now())}
+set(tgt());
+new MutationObserver(function(){go(tgt())}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){sky.classList.toggle('off',!e[0].isIntersecting)}).observe(sky);
+})();
+</script>
+
 <div class="bar-tools"><div class="wrap"><div class="tabs" role="tablist"><span class="ind"></span><button role="tab" data-tab="overview" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tl">Overview</span></button><button role="tab" data-tab="new" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="tl">New</span><em id="t-new"></em></button><button role="tab" data-tab="all" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="tl">Outstanding</span><em id="t-all"></em></button><button role="tab" data-tab="prog" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tl">In progress</span><em id="t-prog"></em></button><button role="tab" data-tab="resolved" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="tl">Resolved</span><em id="t-res"></em></button></div></div></div>
 <div class="filters" id="filters" hidden><div class="wrap"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search property or issue  ( / )" aria-label="Search"></label>
 <div class="row2"><button class="chip" data-pri="all" aria-pressed="true">All priorities</button><button class="chip urgent" data-pri="urgent" aria-pressed="false">Urgent</button><button class="chip high" data-pri="high" aria-pressed="false">High</button><button class="chip routine" data-pri="routine" aria-pressed="false">Routine</button>
