@@ -597,7 +597,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(function(e){sky.cla
 <div id="loading" class="loadbox" hidden><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="loadmsg" style="margin:0">Loading the latest maintenance from the Sheet…</p></div>
 <section id="ov"><div class="cards">
 <button class="card" style="--n:0" data-card="all"><b id="n-all">0</b><span>outstanding</span></button>
-<button class="card n" style="--n:1" data-card="new"><b id="n-new">0</b><span>new this week</span></button>
+<button class="card n" style="--n:1" data-card="new"><b id="n-new">0</b><span>newest to oldest</span></button>
 <button class="card u" style="--n:2" data-card="urgent"><b id="n-urgent">0</b><span>urgent still open</span></button>
 <button class="card" style="--n:3" data-card="old"><b id="n-old">0</b><span>open 60+ days</span></button>
 <button class="card" style="--n:4" data-card="prog"><b id="n-prog">0</b><span>in progress</span></button>
@@ -709,7 +709,7 @@ function S(x){var r=st[x.id],v=r&&r.s;return v==='open'||v==='progress'||v==='re
 function RD(x){var r=st[x.id];return r&&r.t?r.t:(x.rd||'')}
 function RTS(x){var r=st[x.id];return r&&r.ts?r.ts:(x.rts||0)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var NEW_DAYS=7;   /* the New tab = outstanding tickets reported in the last 7 days */
+var NEW_DAYS=Infinity;   /* the New tab = ALL outstanding tickets, newest to oldest (no 7-day cutoff) */
 function match(x){var s=S(x),a=s!=='resolved';
  if(tab==='all'&&!a)return false;if(tab==='new'&&!(a&&x.d<NEW_DAYS))return false;if(tab==='open'&&s!=='open')return false;if(tab==='prog'&&s!=='progress')return false;if(tab==='resolved'&&a)return false;
  if(pri!=='all'&&x.t!==pri)return false;if(fOld&&!(a&&x.d>=60))return false;if(fProg&&s!=='progress')return false;
@@ -717,15 +717,24 @@ function match(x){var s=S(x),a=s!=='resolved';
 function cmp(a,b){var pa=a.p.toLowerCase(),pb=b.p.toLowerCase();
  if(sort==='recent')return RTS(b)-RTS(a)||b.d-a.d;if(sort==='oldest')return b.d-a.d;if(sort==='newest')return a.d-b.d||RANK[a.t]-RANK[b.t];
  if(sort==='property')return pa<pb?-1:pa>pb?1:b.d-a.d;return RANK[a.t]-RANK[b.t]||b.d-a.d}
+/* ---- Full dates (with year). The sheet only sends "Dec 16", so the year is worked out from today's date and Days Open. ---- */
+var MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function nearDate(label,ref){var m=/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2})$/.exec(String(label||'').trim());if(!m)return null;var mo=MON[m[1].toLowerCase()];if(mo===undefined)return null;
+ var best=null,bd=Infinity,ry=ref.getFullYear();for(var y=ry-1;y<=ry+1;y++){var c=new Date(y,mo,+m[2]),df=Math.abs(c-ref);if(df<bd){bd=df;best=c}}return best}
+function repDate(x){var ref;if(x.init==='resolved'&&x.rts){ref=new Date(x.rts)}else{var n=new Date();ref=new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+ ref.setDate(ref.getDate()-(+x.d||0));return nearDate(x.r,ref)}
+function repYear(x){var d=repDate(x);return d?d.getFullYear():0}
+function resDateTxt(x){var l=RD(x),t=RTS(x),d=t?nearDate(l,new Date(t)):null;return d?esc(l)+', '+d.getFullYear():esc(l)}
+function yhead(y,n){return '<div class="yr" role="presentation"><span>'+y+'</span><em>'+n+(n===1?' ticket':' tickets')+'</em></div>'}
 function noteHtml(x){return x.n?'<span class="note" title="Tap to expand"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span>'+esc(x.n)+'</span></span>':''}
 function guestHtml(x){if(!x.g)return '';var a=String(x.g).replace(/\s+/g,' ').trim().toLowerCase(),b=String(x.i).replace(/\s+/g,' ').trim().toLowerCase();if(!a||a===b)return '';
  return '<div class="gr" role="button" tabindex="0" aria-expanded="false" title="Click to expand"><b>'+(/^\s*guest/i.test(x.s)?'Guest report':'Ops report')+'</b><span>'+esc(x.g)+'</span></div>'}
 function opt(v,l,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>'}
 function row(x,i,anim){var s=S(x),done=s==='resolved';
  return '<div class="row'+(anim?(i<22||!IO?' in':' rv'):'')+(fresh[x.id]&&Date.now()-fresh[x.id]<9000?' fresh':'')+'" data-k="'+D.indexOf(x)+'" data-status="'+s+'" style="--i:'+Math.min(i,14)+'">'+
- '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+guestHtml(x)+noteHtml(x)+'</span><span class="rep">'+esc(x.r)+'</span>'+
+ '<span class="pri '+x.t+'">'+LABEL[x.t]+'</span><span class="prop">'+esc(x.p)+'</span><span class="iss">'+esc(x.i)+guestHtml(x)+noteHtml(x)+'</span><span class="rep">'+esc(x.r)+(repYear(x)?'<small>'+repYear(x)+'</small>':'')+'</span>'+
  '<span class="days'+(!done&&x.d>=60?' old':'')+'"><span class="bar"><i style="width:'+Math.min(100,x.d/250*100)+'%"></i></span><b>'+x.d+'</b></span><span class="src">'+esc(x.s)+'</span>'+
- '<span class="stc">'+(pend&&pend.id===x.id?cfmHtml(x):'<select aria-label="Status">'+opt('open','Open',s)+opt('progress','In progress',s)+opt('resolved','Resolved',s)+'</select>'+(done?'<small>Resolved '+esc(RD(x))+'</small>':''))+'</span></div>'}
+ '<span class="stc">'+(pend&&pend.id===x.id?cfmHtml(x):'<select aria-label="Status">'+opt('open','Open',s)+opt('progress','In progress',s)+opt('resolved','Resolved',s)+'</select>'+(done?'<small>Resolved '+resDateTxt(x)+'</small>':''))+'</span></div>'}
 function render(anim){
  if(!liveReady&&!D.length){$('#ov').hidden=true;$('#lv').hidden=true;$('#loading').hidden=false;return}
  $('#loading').hidden=true;
@@ -733,9 +742,12 @@ function render(anim){
  if(ov){stats(false);overview();ind();return}
  var L=D.filter(match).sort(cmp);
  var html='',cnt={},last=null,mode=tab==='resolved'?'':sort==='newest'?'date':sort==='priority'?'pri':sort==='property'?'prop':'';
- function gk(x){return mode==='date'?x.r:mode==='pri'?x.t:String(x.p).toLowerCase()}
+ function gk(x){return mode==='date'?x.r+'|'+repYear(x):mode==='pri'?x.t:String(x.p).toLowerCase()}
  if(mode)L.forEach(function(x){var k=gk(x);cnt[k]=(cnt[k]||0)+1});
+ var ycnt={},lastYr=null,multiYr=false;
+ if(mode==='date'){L.forEach(function(x){var y=repYear(x);if(y)ycnt[y]=(ycnt[y]||0)+1});multiYr=Object.keys(ycnt).length>1}
  L.forEach(function(x,i){
+  if(mode==='date'&&multiYr){var yy=repYear(x);if(yy&&yy!==lastYr){lastYr=yy;html+=yhead(yy,ycnt[yy])}}
   if(mode){var k=gk(x);if(k!==last){last=k;html+=ghead(mode,x,cnt[k])}}
   html+=row(x,i,anim)});
  $('#rows').innerHTML=html;observeRows();
@@ -744,15 +756,16 @@ function render(anim){
  var filtered=pri!=='all'||fOld||!!q;
  e.querySelector('b').textContent=filtered?'No matches':tab==='resolved'?'Nothing resolved yet':tab==='prog'?'Nothing in progress':tab==='new'?'Nothing new':'All clear';
  $('#clr').hidden=!(filtered&&!L.length);
- e.querySelector('span').textContent=filtered?'Nothing matches these filters.':tab==='resolved'?'Items you mark resolved will show up here.':tab==='prog'?'Items marked In progress will show up here.':tab==='new'?'No tickets were reported in the last 7 days.':'No items match these filters.';
+ e.querySelector('span').textContent=filtered?'Nothing matches these filters.':tab==='resolved'?'Items you mark resolved will show up here.':tab==='prog'?'Items marked In progress will show up here.':tab==='new'?'No outstanding tickets right now.':'No items match these filters.';
  var base=D.filter(function(x){var s=S(x);return tab==='resolved'?s==='resolved':tab==='prog'?s==='progress':tab==='new'?(s!=='resolved'&&x.d<NEW_DAYS):s!=='resolved'}).length;
- $('#meta').textContent='Showing '+L.length+' of '+base+' items'+(tab==='new'?' · reported in the last '+NEW_DAYS+' days':tab==='resolved'?(sort==='recent'?' · latest resolved first':sort==='oldest'?' · longest to resolve first':' · by property'):sort==='newest'?' · newest first':sort==='priority'?' · by priority':sort==='oldest'?' · oldest first':' · by property');
+ $('#meta').textContent='Showing '+L.length+' of '+base+' items'+(tab==='resolved'?(sort==='recent'?' · latest resolved first':sort==='oldest'?' · longest to resolve first':' · by property'):sort==='newest'?' · newest first':sort==='priority'?' · by priority':sort==='oldest'?' · oldest first':' · by property');
  stats(false);ind()}
 function observeRows(){if(!IO)return;
  if(!rvIO)rvIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');rvIO.unobserve(e.target)}})},{rootMargin:'0px 0px -4% 0px'});
  $$('#rows .row.rv').forEach(function(el){rvIO.observe(el)})}
+function gdate(x){var d=repDate(x);return d?esc(d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})):esc(x.r)}
 function ghead(mode,x,n){
- if(mode==='date')return '<div class="grp'+(x.d<=1?' td':'')+'">'+(x.d===0?'Today · ':x.d===1?'Yesterday · ':'')+esc(x.r)+'<em>'+n+'</em></div>';
+ if(mode==='date')return '<div class="grp'+(x.d<=1?' td':'')+'">'+(x.d===0?'Today · ':x.d===1?'Yesterday · ':'')+gdate(x)+'<em>'+n+'</em></div>';
  if(mode==='pri')return '<div class="grp p-'+x.t+'"><i class="dot"></i>'+LABEL[x.t]+'<em>'+n+'</em></div>';
  return '<div class="grp">'+esc(x.p)+'<em>'+n+'</em></div>'}
 function ipList(){var ip=D.filter(function(x){return S(x)==='progress'}).sort(function(a,b){return RANK[a.t]-RANK[b.t]||b.d-a.d});
@@ -1439,6 +1452,15 @@ header .sky svg{animation:skin 1.8s var(--ease) both}
   header h1 .w>span{animation:none;opacity:1;transform:none}
   header .sky svg{animation:none}
 }
+
+/* ===== full dates: year under Reported + year dividers ===== */
+.rep small{display:block;margin-top:.1rem;font-size:.7rem;font-weight:600;letter-spacing:.04em;opacity:.72}
+.yr{display:flex;align-items:center;gap:.9rem;padding:1.15rem 1.1rem .7rem;background:var(--card);color:var(--fg)}
+.yr span{font-size:1.15rem;font-weight:800;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+.yr em{font-style:normal;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.yr::before,.yr::after{content:"";height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 24%,transparent))}
+.yr::before{flex:0 0 1.2rem}.yr::after{flex:1;background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent)}
+@media (max-width:1040px){.rep small{display:inline;margin:0;font-size:inherit;font-weight:inherit;letter-spacing:inherit;opacity:1}.rep small::before{content:", "}}
 </style>
 
 </body></html>
